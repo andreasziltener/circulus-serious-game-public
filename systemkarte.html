@@ -174,6 +174,10 @@ svg.focus .edge.hot { opacity: 1; }
 .node.fresh rect.halo { opacity: .55; }
 .node:hover rect.box { filter: brightness(.97); }
 .node.sel rect.halo { opacity: 1; }
+.node.mark rect.halo { opacity: .55; stroke: var(--loop-b); }
+.node.mark.sel rect.halo { opacity: 1; stroke: var(--accent); }
+.markbar { position: absolute; left: 10px; top: 52px; z-index: 1; display: flex; gap: 8px; align-items: center; font-size: 12px; background: var(--surface); border: 1px solid var(--loop-b); border-radius: 8px; padding: 4px 6px 4px 10px; max-width: calc(100% - 20px); }
+.markbar button { font: inherit; font-size: 12px; border: 1px solid var(--line); background: var(--bg); border-radius: 6px; padding: 2px 8px; cursor: pointer; }
 svg.focus .edge, svg.focus .plab, svg.focus .node { opacity: .12; }
 svg.focus .edge.hot, svg.focus .plab.hot, svg.focus .node.hot { opacity: 1; }
 svg.focus .edge.hot { stroke-width: 2.4; }
@@ -477,7 +481,7 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
   }
 
   // ---------- Hervorheben ----------
-  let hovered = null, hits = [], active = -1;
+  let hovered = null, hits = [], active = -1, marked = new Set();
   function hover(id) { hovered = id; highlight(); }
   function highlight() {
     const hotN = new Set(), hotE = new Set();
@@ -491,8 +495,13 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
     } else if (hits.length) {
       hits.forEach(h => hotN.add(h.n.id));
     }
+    // Aus dem Spiel markierte Elemente (Adresse #markiert=…) bleiben sichtbar, samt den Pfeilen zwischen ihnen
+    if (marked.size && !(state.loop && !hovered)) {
+      marked.forEach(id => hotN.add(id));
+      visEdges.forEach(e => { if (marked.has(e.src) && marked.has(e.dst)) hotE.add(e); });
+    }
     svg.classList.toggle("focus", hotN.size > 0);
-    nodeEls.forEach(({ n, g }) => { g.classList.toggle("hot", hotN.has(n.id)); g.classList.toggle("sel", state.sel === n.id); });
+    nodeEls.forEach(({ n, g }) => { g.classList.toggle("hot", hotN.has(n.id)); g.classList.toggle("sel", state.sel === n.id); g.classList.toggle("mark", marked.has(n.id)); });
     edgeEls.forEach(o => { const h = hotE.has(o.e); o.path.classList.toggle("hot", h); o.lab.classList.toggle("hot", h); });
   }
 
@@ -734,6 +743,29 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
   document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 
   fit(); setLang(state.lang); apply();
+
+  // Aufruf aus dem Spiel: systemkarte.html#auswahl=Name&markiert=A,B,C (englische Namen)
+  (function ausAdresse() {
+    const p = new URLSearchParams(location.hash.slice(1));
+    const ids = (p.get("markiert") || "").split(",").map(x => decodeURIComponent(x.trim())).filter(x => byId[x]);
+    const sel = p.get("auswahl") && byId[p.get("auswahl")] ? p.get("auswahl") : null;
+    if (!ids.length && !sel) return;
+    marked = new Set(ids);
+    const bar = document.createElement("div"); bar.className = "markbar";
+    const txt = document.createElement("span");
+    txt.textContent = state.lang === "de" ? `${ids.length} Elemente aus deiner Spielrunde markiert` : `${ids.length} elements from your game round highlighted`;
+    const b = document.createElement("button"); b.textContent = state.lang === "de" ? "Markierung aufheben" : "Clear highlight";
+    b.onclick = () => { marked = new Set(); bar.remove(); highlight(); history.replaceState(null, "", location.pathname + location.search); };
+    bar.append(txt, b); document.getElementById("stage").appendChild(bar);
+    if (sel) select(sel); else highlight();
+    // Ausschnitt so wählen, dass alle markierten Elemente sichtbar sind
+    const pts = [...marked, ...(sel ? [sel] : [])].map(id => byId[id]);
+    const x0 = Math.min(...pts.map(n => n.x)) - BW, x1 = Math.max(...pts.map(n => n.x)) + BW;
+    const y0 = Math.min(...pts.map(n => n.y)) - BH * 2, y1 = Math.max(...pts.map(n => n.y)) + BH * 2;
+    const r = svg.clientHeight / Math.max(1, svg.clientWidth) || H / W;
+    let w = Math.max(x1 - x0, (y1 - y0) / r, W / 4), h = w * r;
+    vb.x = (x0 + x1) / 2 - w / 2; vb.y = (y0 + y1) / 2 - h / 2; vb.w = w; vb.h = h; setVB();
+  })();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(drawLabels);
 })();
 </script>
