@@ -15,6 +15,7 @@
     --aha-bg:#F9E7F3;--aha-edge:#A3348A;--aha-ink:#7d2369;
     --cld-bg:#EEF2F4;--cld-edge:#3F4E57;--cld-ink:#2c3a42;
     --chk-bg:#E0F2F4;--chk-edge:#0B7A88;--chk-ink:#08606b;
+    --cbm-bg:#EEEBFB;--cbm-edge:#5B45C2;--cbm-ink:#3f2f94;--cbm-line:#C9C0F0;
     --time:#344054}
   *{box-sizing:border-box}
   body{margin:0;font-family:Inter,Arial,sans-serif;background:linear-gradient(135deg,#f8f4ec 0%,#eef5f2 100%);color:var(--ink)}
@@ -36,6 +37,7 @@
   .dot{width:12px;height:12px;border-radius:4px;border:2px solid var(--time);background:white}
   .dot.dec{background:var(--dec);border-color:var(--dec-edge)}.dot.ev{background:var(--ev-bg);border-color:var(--ev-edge)}
   .dot.ind{background:var(--ind-bg);border-color:var(--ind-edge)}.dot.res{background:var(--res-bg);border-color:var(--res-edge)}
+  .dot.cbm{background:var(--cbm-bg);border-color:var(--cbm-edge)}
   .dot.aha{background:var(--aha-bg);border-color:var(--aha-edge)}.dot.cld{background:var(--cld-bg);border-color:var(--cld-edge)}.dot.chk{background:var(--chk-bg);border-color:var(--chk-edge)}
   .farben{display:flex;flex-wrap:wrap;gap:10px 22px;background:white;border-radius:18px;padding:16px 20px;border:1px solid rgba(208,213,221,.7)}
   .farben span{display:inline-flex;align-items:center;gap:8px;font-size:14px;color:#344054}
@@ -48,7 +50,8 @@
   .when{font-size:12px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:var(--time);margin-bottom:4px}
   .phase-card h2{margin:0 0 6px;font-size:25px}
   .phase-card .question{margin:0 0 18px;color:var(--muted);font-size:16px}
-  .cols{display:grid;grid-template-columns:1.1fr 1fr 1fr;gap:14px}
+  .cols{display:grid;grid-template-columns:1.05fr 1fr 1fr 1.1fr;gap:12px}
+  @media(max-width:1280px){.cols{grid-template-columns:1fr 1fr}}
   .box{border-radius:16px;padding:16px;border:1px solid #eaecf0;background:#fcfcfd;min-height:128px}
   .box strong{display:block;margin-bottom:8px;font-size:15px;color:#344054}
   .box ul{margin:0;padding-left:18px;color:#475467;line-height:1.45}
@@ -64,6 +67,20 @@
   .opt{display:block;font-size:13px;color:var(--muted)}
   .box.aha{background:var(--aha-bg);border-color:var(--aha-edge)}
   .box.loop{background:var(--cld-bg);border-color:var(--cld-edge)}
+  .box.cbm{background:var(--cbm-bg);border-color:var(--cbm-edge);font-size:14px;color:#475467;line-height:1.4}
+  .box.cbm strong{color:var(--cbm-ink)}
+  .pf{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:start;margin-bottom:8px}
+  .pf b{color:#344054}.pf .ms{font-size:12px;color:var(--muted)}
+  .pid-s{display:inline-flex;min-width:30px;height:26px;padding:0 6px;border-radius:8px;background:var(--dec);border:1.5px solid var(--dec-edge);color:#1E1A0A;font-weight:800;font-size:13px;align-items:center;justify-content:center}
+  .keinpfad{margin:0 0 8px;color:var(--muted)}
+  .box.cbm .sub{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:var(--cbm-ink);margin:10px 0 5px}
+  .cms{display:flex;flex-wrap:wrap;gap:4px}
+  .cm{font-size:12px;border-radius:6px;padding:2px 7px;border:1px solid var(--cbm-line);background:rgba(255,255,255,.55);color:#667085}
+  .cm i{font-style:normal;font-weight:700;margin-right:4px;color:var(--cbm-ink);opacity:.7}
+  .cm small{display:block;font-size:10.5px;line-height:1.25}
+  .cm.neu{background:white;border:1.5px solid var(--cbm-edge);color:var(--cbm-ink);font-weight:700}
+  .cm.neu i{opacity:1}
+  .cm.neu:after{content:"neu";margin-left:5px;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:white;background:var(--cbm-edge);border-radius:4px;padding:0 4px;vertical-align:1px}
   .tagrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
   .tag{font-size:12px;font-weight:700;border-radius:999px;padding:6px 10px;border:1.5px solid}
   .tag.cbm{background:var(--dec);border-color:var(--dec-edge);color:#1E1A0A}
@@ -108,9 +125,9 @@
     <div class="farben">
       <span><i class="dot dec"></i>Entscheidung</span><span><i class="dot ev"></i>Ereignis</span><span><i class="dot ind"></i>Indikator</span><span><i class="dot res"></i>Ergebnisgrösse</span>
       <span class="sep"></span>
-      <span><i class="dot aha"></i>AHA-Erlebnis</span><span><i class="dot cld"></i>CLD-Logik</span><span><i class="dot chk"></i>Prüfung im Testlauf</span>
+      <span><i class="dot aha"></i>AHA-Erlebnis</span><span><i class="dot cld"></i>CLD-Logik</span><span><i class="dot cbm"></i>CBM-Logik</span><span><i class="dot chk"></i>Prüfung im Testlauf</span>
     </div>
-    <p class="intro" style="margin-top:10px">Die ersten vier Farben sind dieselben wie in der Systemkarte. AHA-Erlebnisse, CLD-Logik und Prüfungen kommen nur in der Storyline vor.</p>
+    <p class="intro" style="margin-top:10px">Die ersten vier Farben sind dieselben wie in der Systemkarte. AHA-Erlebnisse, CLD-Logik, CBM-Logik und Prüfungen kommen nur in der Storyline vor.</p>
   </section>
 
   <section class="section">
@@ -123,6 +140,8 @@
       <div class="concept"><div class="badge"><span class="dot cld"></span>Systemeffekt</div><h3>Was verändert sich im CLD?</h3><p>Jede Entscheidung wirkt über die Pfeile der Systemkarte, mit Stärke und Verzögerung. Ohne Entscheidungen bleibt das System im Gleichgewicht.</p></div>
       <div class="concept"><div class="badge"><span class="dot aha"></span>AHA</div><h3>Was lernen wir?</h3><p>Die AHA-Erkenntnis entsteht aus der Differenz zwischen erwarteter Wirkung und tatsächlicher Systemdynamik. Jedes AHA-Erlebnis ist im Testlauf als Prüfung hinterlegt (✓).</p></div>
     </div>
+    <div class="flow" style="border-color:var(--cbm-edge)"><b>CBM-Logik:</b> Pro Kapitel zeigt die vierte Spalte, welcher CBM-Pfad (A, B1, B2, C, D) sich öffnet und welche R-Strategien und Geschäftsmodell-Muster dem Unternehmen dann zur Verfügung stehen; neu hinzukommende sind hervorgehoben. Die R-Nummer folgt der Hierarchie nach Campbell-Johnston et al. (2020) und Reike et al. (2018): je kleiner, desto besser (R0 Refuse … R7 Recycling).<br>
+    <b>Freischaltung der Pfade (nach Manuskript R2):</b> Runde 3: A, noch ohne Einfluss auf die Supply Chain. Runde 9: B1 und/oder B2 als unabhängige Einstiege. Runde 13: C braucht B1 <i>oder</i> B2 (das Manuskript verlangt beide; das Spiel vereinfacht bewusst), A allein reicht nicht. D braucht C. Eine Voraussetzung gilt als erfüllt, sobald sie in derselben Runde entschieden ist.</div>
   </section>
 
   <section class="section">
@@ -135,6 +154,7 @@
           <div class="box dec"><strong>Entscheidungen</strong><ul class="dec"><li><b>Marketing &amp; Kundenkommunikation</b><span class='opt'>nicht kommunizieren / sachlich mit Daten / als «grün» vermarkten</span></li><li><b>Preis</b><span class='opt'>senken / halten / erhöhen</span></li><li><b>Investition in Zirkularität</b><span class='opt'>Regler 0–100: bei Innenfinanzierung Anteil am freien Cashflow, beim Fonds Anteil der Marge, bei Fremd- oder Eigenkapital Investitionsbetrag</span></li><li><b>Finanzierungsform</b><span class='opt'>Einmalig zu Spielbeginn: Innenfinanzierung (freier Cashflow) / Nachhaltigkeitsfonds (Abgabe auf die Marge) / Fremdkapital (Kredit, Bond) / Kapitalerhöhung</span></li><li><b>Spieleinstellung: Nachhaltigkeitsaffinität der Kunden</b><span class='opt'>Anteil der Kunden, denen Nachhaltigkeit wichtig ist; nach jeder Runde neu einstellbar</span></li></ul></div>
           <div class="box aha"><strong>AHA-Erlebnis</strong><ul><li>CE verändert die Kriterien für gute Entscheidungen; es braucht einen CBM-Plan.</li><li>Ohne Entscheidungen bleibt alles, wie es ist, auch der CO2-Ausstoss.</li><li>Wer in Zirkularität investiert, sieht zuerst einen tieferen Cashflow.</li><li>Die Finanzierung entscheidet, wann die Transformation weh tut: Innenfinanzierung sofort, Fremd- und Eigenkapital später und teurer (Pecking Order).</li><li>Abwarten lohnt sich nicht: Rohstoff-, Energie- und CO2-Preise steigen, und das lineare Geschäft verliert Jahr für Jahr Marge.</li></ul></div>
           <div class="box loop"><strong>CLD-Logik</strong><ul><li>Management Support → Budget für Zirkularität ↑</li><li>Investition → Cashflow ↓ (sofort)</li><li>Investition → Modularität, Konnektivität ↑ (verzögert)</li><li>Finanzierungsform (einmalig): Innenfinanzierung, Fonds → Cashflow ↓ sofort; Fremd-/Eigenkapital → Kapitalkosten → Cashflow ↓ später</li><li>Rohstoff-, Energie- und CO2-Preise × Anteil Primärmaterial → Kosten ↑; Kreislaufmaterial → Anteil Primärmaterial ↓</li><li>Preise × CO2-Emissionen → CO2-Kosten → Kosten ↑</li></ul></div>
+          <div class="box cbm"><strong>CBM-Logik</strong><p class='keinpfad'>Kein neuer CBM-Pfad in diesem Kapitel.</p><div class='sub'>R-Strategien</div><div class='cms'><span class='cm neu'><i>R0</i>Refuse</span><span class='cm neu'><i>R1</i>Reduce</span><span class='cm neu'><i>R2</i>Resell</span></div><div class='sub'>Geschäftsmodell-Muster</div><div class='cms'><span class='cm neu'>Produce to Sell</span></div></div>
         </div>
         <div class="tagrow"><span class='tag ev'>Ereignis: CE-Auslöser (Startprofil)</span><span class='tag ev'>Ereignis: Wirtschaftslage</span><span class='tag ev'>Ereignis: Regulatorischer Druck</span><span class='tag check'>✓ Gleichgewicht</span><span class='tag check'>✓ Investitionsbremse</span><span class='tag check'>✓ Pecking Order</span><span class='tag check'>✓ Abwarten kostet auch</span></div>
       </div></div>
@@ -145,8 +165,9 @@
           <div class="box dec"><strong>Entscheidungen</strong><ul class="dec"><li><b>A: Produktreparatur</b><span class='opt'>Ja / Nein</span></li><li><b>Recycling</b><span class='opt'>Ja / Nein</span></li></ul></div>
           <div class="box aha"><strong>AHA-Erlebnis</strong><ul><li>Recycling ist besser als nichts, aber nicht der stärkste Hebel: Reparatur und später Teile- und Produktkreisläufe senken CO2 deutlich mehr.</li><li>Der Einstieg erfolgt oft aus der Not (Ersatzteilknappheit, Garantiekosten), nicht aus der Vision.</li><li>Reparatur (A) verlängert die Lebensdauer und bringt Ersatzteil- und Servicegeschäft, verändert die Supply Chain aber noch nicht.</li><li>Die Finanzierung entscheidet, wann die Transformation weh tut: Innenfinanzierung sofort, Fremd- und Eigenkapital später und teurer (Pecking Order).</li></ul></div>
           <div class="box loop"><strong>CLD-Logik</strong><ul><li>Reparatur (A) → Lebensdauer, Ersatzteil- &amp; Servicegeschäft ↑</li><li>Recycling → Rückgewonnenes Material → CO2 ↓ (schwach)</li><li>Finanzierungsform (einmalig): Innenfinanzierung, Fonds → Cashflow ↓ sofort; Fremd-/Eigenkapital → Kapitalkosten → Cashflow ↓ später</li></ul></div>
+          <div class="box cbm"><strong>CBM-Logik</strong><div class='pf'><span class='pid-s'>A</span><div><b>Produktreparatur</b> <span class='ms'>(Manuskript I)</span><br>Produkte reparieren und länger nutzen (Slowing). Verändert die Supply Chain nicht und ist keine Voraussetzung für weitere Pfade.</div></div><div class='sub'>R-Strategien</div><div class='cms'><span class='cm'><i>R0</i>Refuse</span><span class='cm'><i>R1</i>Reduce</span><span class='cm'><i>R2</i>Resell</span><span class='cm neu'><i>R3</i>Repair</span><span class='cm neu'><i>R7</i>Recycling</span></div><div class='sub'>Geschäftsmodell-Muster</div><div class='cms'><span class='cm'>Produce to Sell</span><span class='cm neu'>After-Sale-Service</span><span class='cm neu'>Trash-to-Cash</span></div></div>
         </div>
-        <div class="tagrow"><span class='tag cbm'>Pfad A</span><span class='tag check'>✓ Recycling ist nicht der stärkste Hebel</span><span class='tag check'>✓ Pecking Order</span></div>
+        <div class="tagrow"><span class='tag check'>✓ Recycling ist nicht der stärkste Hebel</span><span class='tag check'>✓ Pecking Order</span></div>
       </div></div>
       <div class="phase"><div class="num">3</div><div class="phase-card">
         <div class="when">Runde 5 · ab Jahr 2</div>
@@ -155,6 +176,7 @@
           <div class="box dec"><strong>Entscheidungen</strong><ul class="dec"><li><b>Cross-funktionales Team</b><span class='opt'>kein Team / Stabsstelle beim CEO / losgelöstes Team (Exploration); ab Runde 9 zusätzlich: verkleinert, in die Linie überführt</span></li><li><b>Partnerintegration</b><span class='opt'>Ja / Nein (externen Partner beiziehen)</span></li><li><b>Organisatorische Verankerung</b><span class='opt'>Nachfolge Leader regeln / Circular Economy Kriterien in Gates integrieren / Ziele und Bonus koppeln</span></li><li><b>Leader des Teams (Champion)</b><span class='opt'>kein klarer Leader / Leader mit Mandat ernennen</span></li></ul></div>
           <div class="box aha"><strong>AHA-Erlebnis</strong><ul><li>Ohne Organisation kein Refurbishment: Wer zuerst Team, Partner und Verankerung aufbaut, erreicht mit weniger Budget mehr.</li><li>Es braucht einen Leader und ein vom Tagesgeschäft losgelöstes Team (Exploration); kein Team oder eine Stabsstelle beim CEO bringen kaum etwas.</li><li>Ich muss nicht alles selbst machen. Buy-in ist zentral.</li><li>Ohne Leader stirbt das Projekt; die organisatorische Verankerung macht den Wandel unabhängig von einzelnen Personen.</li></ul></div>
           <div class="box loop"><strong>CLD-Logik</strong><ul><li>Losgelöstes Team (Exploration), Partner, Buy-in → Transformationsfähigkeit ↑</li><li>Leader → Champion-Stärke → Transformationsfähigkeit, Management Support ↑</li><li>Transformationsfähigkeit → Auffrischung Teile, Rücklogistik ↑</li><li>Champion geht → Champion-Stärke ↓; organisatorische Verankerung puffert</li></ul></div>
+          <div class="box cbm"><strong>CBM-Logik</strong><p class='keinpfad'>Kein neuer CBM-Pfad in diesem Kapitel.</p><div class='sub'>R-Strategien</div><div class='cms'><span class='cm'><i>R0</i>Refuse</span><span class='cm'><i>R1</i>Reduce</span><span class='cm'><i>R2</i>Resell</span><span class='cm'><i>R3</i>Repair</span><span class='cm'><i>R7</i>Recycling</span></div><div class='sub'>Geschäftsmodell-Muster</div><div class='cms'><span class='cm'>Produce to Sell</span><span class='cm'>After-Sale-Service</span><span class='cm'>Trash-to-Cash</span><span class='cm neu'>Collaboration</span></div></div>
         </div>
         <div class="tagrow"><span class='tag ev'>Ereignis: Champion geht / Sponsorwechsel</span><span class='tag check'>✓ Ohne Organisation kein Refurbishment</span></div>
       </div></div>
@@ -165,6 +187,7 @@
           <div class="box dec"><strong>Entscheidungen</strong><ul class="dec"><li><b>Vertriebs- &amp; Servicepartner einbinden</b><span class='opt'>einbinden / bewusst ausschliessen</span></li><li><b>Positionierung Refurbished</b><span class='opt'>keine aktive Positionierung / günstige Alternative / Qualitätsprodukt mit CO2-Vorteil (Standard)</span></li><li><b>Preisnachlass Refurbished (%)</b><span class='opt'>Eingabe: Preisnachlass in % gegenüber dem Neupreis (0 = gleicher Preis wie neu)</span></li></ul></div>
           <div class="box aha"><strong>AHA-Erlebnis</strong><ul><li>Kunden fragen weiterhin nach Neuprodukten, und zirkuläre Angebote kannibalisieren den Neuverkauf.</li><li>Refurbished ist qualitativ gleichwertig und hat den kleineren CO2-Fussabdruck; die Positionierung entscheidet über Stigma und Akzeptanz.</li><li>Wer Refurbished billiger anbietet, gewinnt preissensitive Kunden, verliert aber Marge und Qualitätsimage.</li><li>Refurbished erschliesst neue, preissensitive Märkte.</li><li>Zirkularität impliziert Serviceorientierung.</li><li>Am Ende entscheiden die Kunden, was produziert wird: Die Nachfrage zieht das Angebot.</li></ul></div>
           <div class="box loop"><strong>CLD-Logik</strong><ul><li>Positionierung → Occasion-Stigma ↓ → Akzeptanz ↑</li><li>Zirkuläres Marktvolumen → Kaufentscheidung Neuprodukte ↓</li><li>Auffrischung Teile → preissensitive Märkte → Umsatz ↑</li><li>Nachhaltigkeitsaffinität (Spieleinstellung) → Akzeptanz ↑</li><li>Akzeptanz → Auffrischung Teile, Pay-per-use-Flotte ↑ (die Nachfrage zieht das Angebot)</li><li>Affinität × Positionierung → Zugkraft des CO2-Arguments → Akzeptanz ↑</li><li>Preisnachlass → Akzeptanz, preissensitive Märkte ↑; Umsatz ↓, Occasion-Stigma ↑</li></ul></div>
+          <div class="box cbm"><strong>CBM-Logik</strong><p class='keinpfad'>Kein neuer CBM-Pfad in diesem Kapitel.</p><div class='sub'>R-Strategien</div><div class='cms'><span class='cm'><i>R0</i>Refuse</span><span class='cm'><i>R1</i>Reduce</span><span class='cm'><i>R2</i>Resell</span><span class='cm'><i>R3</i>Repair</span><span class='cm neu'><i>R4</i>Refurbish</span><span class='cm'><i>R7</i>Recycling</span></div><div class='sub'>Geschäftsmodell-Muster</div><div class='cms'><span class='cm'>Produce to Sell</span><span class='cm'>After-Sale-Service</span><span class='cm'>Trash-to-Cash</span><span class='cm'>Collaboration</span><span class='cm neu'>Target the Poor</span></div></div>
         </div>
         <div class="tagrow"><span class='tag ev'>Ereignis: Präferenz für Neuprodukte</span><span class='tag ev'>Ereignis: Billigkonkurrenz</span><span class='tag check'>✓ Kannibalisierung</span><span class='tag check'>✓ Refurbished erschliesst neue Märkte</span><span class='tag check'>✓ Die Kunden entscheiden mit</span><span class='tag check'>✓ Preisnachlass hat zwei Seiten</span></div>
       </div></div>
@@ -175,8 +198,9 @@
           <div class="box dec"><strong>Entscheidungen</strong><ul class="dec"><li><b>B1: Teilekreislauf</b><span class='opt'>Ja / Nein</span></li><li><b>B2: Produktkreislauf</b><span class='opt'>Ja / Nein</span></li><li><b>Betrieb der Demontage</b><span class='opt'>manuelle Werkstattfertigung / Automatisierung (Investition in Demontage-Technologien); erst nach B1 oder B2</span></li></ul></div>
           <div class="box aha"><strong>AHA-Erlebnis</strong><ul><li>Rückläufe ermöglichen erst Zirkularität; Qualität und Volumen sind kritisch.</li><li>Produkt ≠ Teil: Teilekreislauf (B1) und Produktkreislauf (B2) sind getrennte Einstiege; man kann einen oder beide wählen.</li><li>Der Teilekreislauf stärkt vor allem das Servicegeschäft; der Produktkreislauf steigert den Absatz von Refurbished, ersetzt aber teilweise Neuprodukte.</li><li>Eigene Kreislaufteile machen resilient, wenn Lieferanten ausfallen.</li><li>Die Auffrischung von Teilen konkurriert mit dem eigenen Ersatzteilgeschäft.</li><li>Mit Erfahrung wird die Triage besser: Zuerst kommen nur die besten Produkte zurück, später auch wertvolle Teile.</li><li>Ohne Rückbau keine Kreislauf-Supply-Chain: Die manuelle Werkstatt ist flexibel und schnell startklar, die Automatisierung kostet zuerst und steigert dann Effizienz und Produktivität. Arbeitsplätze entstehen auch mit Automatisierung oder verlagern sich von der Montage in die Demontage, und die Arbeit wird sinnhafter.</li></ul></div>
           <div class="box loop"><strong>CLD-Logik</strong><ul><li>Teilekreislauf (B1) → Auffrischung Teile, Ersatzteil- &amp; Servicegeschäft, Resilienz ↑</li><li>Produktkreislauf (B2) → Auffrischung Teile, zirkuläres Marktvolumen (Absatz Refurbished) ↑; Absatz Neuprodukte ↓</li><li>Auffrischung Teile → Rückgewonnenes Material → CO2 ↓; Ersatzteilgeschäft ↓</li><li>Installierte Basis, Partner → Rücklaufvolumen → Rücklogistik ↑</li><li>Triage, Erfahrung → Rücklaufqualität → Auffrischung Teile ↑</li><li>Supply-Chain-Schock → Rücklaufqualität, Resilienz ↓</li><li>B1, B2, Triage → Demontage → Auffrischung Teile, Remanufacturing ↑</li><li>Automatisierung → Kosten ↑ sofort; Effizienz der Demontage → Produktivität ↑, Kosten ↓ später</li><li>Demontage → Arbeitsplatzsicherheit ↑ (neue oder verlagerte Stellen), Sinnhaftigkeit der Arbeit ↑</li></ul></div>
+          <div class="box cbm"><strong>CBM-Logik</strong><div class='pf'><span class='pid-s'>B1</span><div><b>Teilekreislauf</b> <span class='ms'>(Manuskript II-A)</span><br>Teile zurücknehmen, aufbereiten und wieder einsetzen. Stärkt vor allem das Servicegeschäft.</div></div><div class='pf'><span class='pid-s'>B2</span><div><b>Produktkreislauf</b> <span class='ms'>(Manuskript II-B)</span><br>Ganze Produkte zurücknehmen und als Refurbished verkaufen. Steigert den Absatz von Refurbished und ersetzt teilweise Neuprodukte.</div></div><div class='sub'>R-Strategien</div><div class='cms'><span class='cm'><i>R0</i>Refuse</span><span class='cm'><i>R1</i>Reduce</span><span class='cm'><i>R2</i>Resell</span><span class='cm'><i>R3</i>Repair</span><span class='cm'><i>R4</i>Refurbish</span><span class='cm neu'><i>R5</i>Remanufacture</span><span class='cm neu'><i>R6</i>Repurpose</span><span class='cm'><i>R7</i>Recycling</span></div><div class='sub'>Geschäftsmodell-Muster</div><div class='cms'><span class='cm'>Produce to Sell</span><span class='cm'>After-Sale-Service</span><span class='cm'>Trash-to-Cash</span><span class='cm'>Collaboration</span><span class='cm'>Target the Poor</span><span class='cm neu'>Revenue Sharing</span></div></div>
         </div>
-        <div class="tagrow"><span class='tag cbm'>Pfad B1</span><span class='tag cbm'>Pfad B2</span><span class='tag ev'>Ereignis: Supply-Chain-Schock</span><span class='tag check'>✓ Resilienz zahlt sich aus</span><span class='tag check'>✓ Ersatzteil-Konflikt</span><span class='tag check'>✓ Lernkurve</span><span class='tag check'>✓ Automatisierung der Demontage</span></div>
+        <div class="tagrow"><span class='tag ev'>Ereignis: Supply-Chain-Schock</span><span class='tag check'>✓ Resilienz zahlt sich aus</span><span class='tag check'>✓ Ersatzteil-Konflikt</span><span class='tag check'>✓ Lernkurve</span><span class='tag check'>✓ Automatisierung der Demontage</span></div>
       </div></div>
       <div class="phase"><div class="num">6</div><div class="phase-card">
         <div class="when">Runde 11 · ab Jahr 5</div>
@@ -185,6 +209,7 @@
           <div class="box dec"><strong>Entscheidungen</strong><ul class="dec"><li><b>Zirkuläres Produktdesign</b><span class='opt'>keine Vorgaben / Richtlinien / Gate im Entwicklungsprozess</span></li><li><b>Upgrade im Feld</b><span class='opt'>Ja / Nein</span></li></ul></div>
           <div class="box aha"><strong>AHA-Erlebnis</strong><ul><li>Modularität beginnt im Produktdesign: Langlebigkeit, Reparierbarkeit und Upgrades entstehen dort.</li><li>Mit modularen Produkten fliessen gebrauchte Teile zurück in die Produktion (Remanufacturing).</li><li>Modulares Design kostet zuerst Entwicklungsaufwand.</li></ul></div>
           <div class="box loop"><strong>CLD-Logik</strong><ul><li>Produktdesign → Modularität → Auffrischung Teile, Remanufacturing, Lebensdauer, Upgrade ↑</li><li>Remanufacturing → Kosten ↓, Produktivität ↑</li><li>Produktdesign → Entwicklungsaufwand → Kosten ↑</li></ul></div>
+          <div class="box cbm"><strong>CBM-Logik</strong><p class='keinpfad'>Kein neuer CBM-Pfad in diesem Kapitel.</p><div class='sub'>R-Strategien</div><div class='cms'><span class='cm'><i>R0</i>Refuse</span><span class='cm'><i>R1</i>Reduce</span><span class='cm'><i>R2</i>Resell</span><span class='cm'><i>R3</i>Repair</span><span class='cm'><i>R4</i>Refurbish</span><span class='cm'><i>R5</i>Remanufacture</span><span class='cm'><i>R6</i>Repurpose</span><span class='cm'><i>R7</i>Recycling</span></div><div class='sub'>Geschäftsmodell-Muster</div><div class='cms'><span class='cm'>Produce to Sell</span><span class='cm'>After-Sale-Service</span><span class='cm'>Trash-to-Cash</span><span class='cm'>Collaboration</span><span class='cm'>Target the Poor</span><span class='cm'>Revenue Sharing</span><span class='cm neu'>Rent instead of Buy<small>nur wenn B2 gewählt</small></span><span class='cm neu'>Add-on<small>Upgrade im Feld</small></span><span class='cm neu'>e-Commerce</span></div></div>
         </div>
         <div class="tagrow"><span class='tag check'>✓ Modularität beginnt im Produktdesign</span></div>
       </div></div>
@@ -195,8 +220,9 @@
           <div class="box dec"><strong>Entscheidungen</strong><ul class="dec"><li><b>C: Kombinierte Produkt- &amp; Teileflüsse</b><span class='opt'>Ja / Nein (erst nach B1 oder B2)</span></li><li><b>D: Pay-per-use</b><span class='opt'>Ja / Nein (erst nach C)</span></li><li><b>Skalierungsinvestition</b><span class='opt'>nicht freigeben / stufenweise mit Frist / voll freigeben</span></li></ul></div>
           <div class="box aha"><strong>AHA-Erlebnis</strong><ul><li>Real Cases pushen Pilotprojekte; die Transformation muss handhabbar bleiben.</li><li>C setzt B1 oder B2 voraus, D setzt C voraus; Reparatur (A) allein reicht nicht.</li><li>Pay-per-use kostet zuerst (Vorfinanzierung) und trägt sich nach rund fünf Jahren; danach sind die Mieten wiederkehrender Ertrag.</li><li>Die Krise kippt die Prioritäten, und Refurbishment puffert.</li></ul></div>
           <div class="box loop"><strong>CLD-Logik</strong><ul><li>Pay-per-use → Flotte → Miete (Umsatz) ↑</li><li>Pay-per-use → Kosten ↑ (Vorfinanzierung); Flotte → Kosten ↓ (Miete finanziert mit)</li><li>Flotte → Rücklaufvolumen ↑ (Vertragsende)</li><li>Skalierung → Marktvolumen ↑, Komplexität ↑</li></ul></div>
+          <div class="box cbm"><strong>CBM-Logik</strong><div class='pf'><span class='pid-s'>C</span><div><b>Kombinierte Flüsse</b> <span class='ms'>(Manuskript III)</span><br>Produkt- und Teileflüsse gemeinsam steuern. Setzt B1 oder B2 voraus.</div></div><div class='pf'><span class='pid-s'>D</span><div><b>Pay-per-use</b> <span class='ms'>(Manuskript IV)</span><br>Produkte vermieten statt verkaufen (Product-as-a-Service). Setzt C voraus.</div></div><div class='sub'>R-Strategien</div><div class='cms'><span class='cm'><i>R0</i>Refuse</span><span class='cm'><i>R1</i>Reduce</span><span class='cm'><i>R2</i>Resell</span><span class='cm'><i>R3</i>Repair</span><span class='cm'><i>R4</i>Refurbish</span><span class='cm'><i>R5</i>Remanufacture</span><span class='cm'><i>R6</i>Repurpose</span><span class='cm'><i>R7</i>Recycling</span></div><div class='sub'>Geschäftsmodell-Muster</div><div class='cms'><span class='cm'>Produce to Sell</span><span class='cm'>After-Sale-Service</span><span class='cm'>Trash-to-Cash</span><span class='cm'>Collaboration</span><span class='cm'>Target the Poor</span><span class='cm'>Revenue Sharing</span><span class='cm'>Rent instead of Buy<small>nur wenn B2 oder B1 und B2 gewählt</small></span><span class='cm'>Add-on<small>Upgrade im Feld</small></span><span class='cm'>e-Commerce</span><span class='cm neu'>Pay-per-Use</span></div></div>
         </div>
-        <div class="tagrow"><span class='tag cbm'>Pfad C</span><span class='tag cbm'>Pfad D</span><span class='tag check'>✓ Pay-per-use trägt sich nach rund fünf Jahren</span><span class='tag check'>✓ Die Krise kippt die Prioritäten</span></div>
+        <div class="tagrow"><span class='tag check'>✓ Pay-per-use trägt sich nach rund fünf Jahren</span><span class='tag check'>✓ Die Krise kippt die Prioritäten</span></div>
       </div></div>
       <div class="phase"><div class="num">8</div><div class="phase-card">
         <div class="when">Runde 15 · ab Jahr 7</div>
@@ -205,17 +231,11 @@
           <div class="box dec"><strong>Entscheidungen</strong><ul class="dec"><li><b>KPI-System</b><span class='opt'>nur finanziell / kombiniert (Zirkularität, CO2, Service)</span></li></ul></div>
           <div class="box aha"><strong>AHA-Erlebnis</strong><ul><li>Zirkularität messen ist nicht straightforward, aber notwendig.</li><li>Mit Lernkurve, Refurbishment und/oder Remanufacturing sinken die Kosten über die Zeit.</li><li>Das Team kann in die Linie überführt werden; das Wissen bleibt.</li><li>Am Ende muss es sich lohnen: nach zehn Jahren beim Cashflow mindestens so gut wie Abwarten, bei CO2 und Resilienz deutlich besser.</li></ul></div>
           <div class="box loop"><strong>CLD-Logik</strong><ul><li>KPI-System → Messbarkeit → Management Support ↑</li><li>Erfahrung → Kosten ↓, Transformationsfähigkeit ↑</li></ul></div>
+          <div class="box cbm"><strong>CBM-Logik</strong><p class='keinpfad'>Kein neuer CBM-Pfad in diesem Kapitel.</p><div class='sub'>R-Strategien</div><div class='cms'><span class='cm'><i>R0</i>Refuse</span><span class='cm'><i>R1</i>Reduce</span><span class='cm'><i>R2</i>Resell</span><span class='cm'><i>R3</i>Repair</span><span class='cm'><i>R4</i>Refurbish</span><span class='cm'><i>R5</i>Remanufacture</span><span class='cm'><i>R6</i>Repurpose</span><span class='cm'><i>R7</i>Recycling</span></div><div class='sub'>Geschäftsmodell-Muster</div><div class='cms'><span class='cm'>Produce to Sell</span><span class='cm'>After-Sale-Service</span><span class='cm'>Trash-to-Cash</span><span class='cm'>Collaboration</span><span class='cm'>Target the Poor</span><span class='cm'>Revenue Sharing</span><span class='cm'>Rent instead of Buy<small>nur wenn B2 oder B1 und B2 gewählt</small></span><span class='cm'>Add-on<small>Upgrade im Feld</small></span><span class='cm'>e-Commerce</span><span class='cm'>Pay-per-Use</span><span class='cm neu'>Leverage Customer Data</span></div></div>
         </div>
         <div class="tagrow"><span class='tag check'>✓ Kosten sinken mit der Zeit</span><span class='tag check'>✓ Am Ende muss es sich lohnen</span></div>
       </div></div>
     </div>
-  </section>
-
-  <section class="section">
-    <h2>CBM-Pfade I, B1, B2, C, D</h2>
-    <p class="intro">Die zirkulären Geschäftsmodelle (Circular Business Models) bauen aufeinander auf. Sie werden als Ja/Nein-Entscheidungen gespielt und öffnen sich mit ihrem Kapitel.</p>
-    <div class="paths"><div class='path'><div class='pid'>A</div><h4>Produktreparatur</h4><p>Produkte reparieren und länger nutzen (Slowing). Verändert die Supply Chain nicht und ist keine Voraussetzung für weitere Pfade.</p><div class='pwhen'>Kapitel 2 · ab Runde 3 · Manuskript: I</div></div><div class='path'><div class='pid'>B1</div><h4>Teilekreislauf</h4><p>Teile zurücknehmen, aufbereiten und wieder einsetzen. Stärkt vor allem das Servicegeschäft.</p><div class='pwhen'>Kapitel 5 · ab Runde 9 · Manuskript: II-A</div></div><div class='path'><div class='pid'>B2</div><h4>Produktkreislauf</h4><p>Ganze Produkte zurücknehmen und als Refurbished verkaufen. Steigert den Absatz von Refurbished und ersetzt teilweise Neuprodukte.</p><div class='pwhen'>Kapitel 5 · ab Runde 9 · Manuskript: II-B</div></div><div class='path'><div class='pid'>C</div><h4>Kombinierte Flüsse</h4><p>Produkt- und Teileflüsse gemeinsam steuern. Setzt B1 oder B2 voraus.</p><div class='pwhen'>Kapitel 7 · ab Runde 13 · Manuskript: III</div></div><div class='path'><div class='pid'>D</div><h4>Pay-per-use</h4><p>Produkte vermieten statt verkaufen (Product-as-a-Service). Setzt C voraus.</p><div class='pwhen'>Kapitel 7 · ab Runde 13 · Manuskript: IV</div></div></div>
-    <div class="flow"><b>Freischaltung (nach Manuskript R2):</b> Runde 3: Recycling und A, noch ohne Einfluss auf die Supply Chain. Runde 9: B1 und/oder B2 als unabhängige Einstiege. Runde 13: C braucht B1 <i>oder</i> B2 (das Manuskript verlangt beide; das Spiel vereinfacht bewusst), A allein reicht nicht. D braucht C. Eine Voraussetzung gilt als erfüllt, sobald sie in derselben Runde entschieden ist. Je weiter rechts, desto mehr Servitisierung und Koordination in der Supply Chain.</div>
   </section>
 
   <section class="section">
@@ -232,7 +252,7 @@
   <section class="section">
     <h2>Mapping auf CLD-Bereiche</h2>
     <div class="cld-map">
-      <div class="node"><h4>Geschäftsmodell</h4><p>CBM-Pfade I–D, Pay-per-use-Flotte, Nachhaltigkeitsfonds, Cashflow.</p></div>
+      <div class="node"><h4>Geschäftsmodell</h4><p>CBM-Pfade A–D, Geschäftsmodell-Muster, Pay-per-use-Flotte, Nachhaltigkeitsfonds, Cashflow.</p></div>
       <div class="node"><h4>Kunden & Markt</h4><p>Nachhaltigkeitsaffinität, Akzeptanz, Zugkraft des CO2-Arguments, Occasion-Stigma, Positionierung von Refurbished, preissensitive Märkte, Nachfrage nach Neuprodukten.</p></div>
       <div class="node"><h4>Supply Chain</h4><p>Rückläufe, Qualität, Triage, Remanufacturing, Resilienz, Partnerintegration.</p></div>
       <div class="node"><h4>Produktdesign</h4><p>Modularität, Lebensdauer, Upgrade im Feld, Entwicklungsaufwand.</p></div>
