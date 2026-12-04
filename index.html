@@ -86,6 +86,10 @@ h1, h2, h3, .nx-h { font-family: var(--nx-font-h); letter-spacing: -.01em; }
 .nx-schalter button[aria-pressed="true"] { background: var(--nx-accent); color: var(--nx-accent-ink); font-weight: 600; }
 .nx-schalter button:focus-visible { outline: 2px solid var(--nx-accent); outline-offset: 2px; }
 
+/* Zweisprachige Seiten: Texte in <span class="t-de">…</span><span class="t-en">…</span>, gezeigt wird die gewählte Sprache */
+html:not([data-lang="en"]) .t-en, html[data-lang="en"] .t-de { display: none !important; }
+.nx-werkzeuge { display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
 </style>
 <script>
 /* Circulus Look: Darstellung Night (Standard) oder Day, gemeinsam für alle Seiten (localStorage «circulus-theme»).
@@ -94,10 +98,34 @@ h1, h2, h3, .nx-h { font-family: var(--nx-font-h); letter-spacing: -.01em; }
   var K = "circulus-theme", t = null;
   try { t = localStorage.getItem(K); } catch (e) {}
   document.documentElement.dataset.theme = t === "day" ? "day" : "night";
+  // Sprache DE/EN, gemeinsam mit der Systemkarte (localStorage «circulus-lang»)
+  var KL = "circulus-lang", l = null;
+  try { l = localStorage.getItem(KL); } catch (e) {}
+  document.documentElement.dataset.lang = l === "en" ? "en" : "de";
+  document.documentElement.lang = document.documentElement.dataset.lang;
+  window.circulusSprache = function (neu) {
+    document.documentElement.dataset.lang = neu; document.documentElement.lang = neu;
+    try { localStorage.setItem(KL, neu); } catch (e) {}
+    document.querySelectorAll(".nx-sprache button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.l === neu)); });
+    document.dispatchEvent(new CustomEvent("circulus-sprache", { detail: neu }));
+  };
+  window.circulusSprachwahl = function (ziel) {
+    var g = document.createElement("div");
+    g.className = "nx-schalter nx-sprache"; g.setAttribute("role", "group"); g.setAttribute("aria-label", "Sprache / Language");
+    [["de", "DE"], ["en", "EN"]].forEach(function (x) {
+      var b = document.createElement("button");
+      b.type = "button"; b.dataset.l = x[0]; b.textContent = x[1];
+      b.setAttribute("aria-pressed", String(document.documentElement.dataset.lang === x[0]));
+      b.onclick = function () { window.circulusSprache(x[0]); };
+      g.appendChild(b);
+    });
+    if (ziel) ziel.appendChild(g);
+    return g;
+  };
   window.circulusThema = function (neu) {
     document.documentElement.dataset.theme = neu;
     try { localStorage.setItem(K, neu); } catch (e) {}
-    document.querySelectorAll(".nx-schalter button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.t === neu)); });
+    document.querySelectorAll(".nx-schalter button[data-t]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.t === neu)); });
     document.dispatchEvent(new CustomEvent("circulus-thema", { detail: neu }));
   };
   window.circulusSchalter = function (ziel) {
@@ -139,20 +167,20 @@ footer { margin-top: 40px; font-size: 13px; color: var(--nx-faint); }
 </head>
 <body>
 <main>
-  <div class="oben"><span class="nx-logo" aria-label="Circulus">CIRCULU<svg viewBox="0 0 64 32" aria-hidden="true"><path d="M16 4a12 12 0 1 0 0 24c10 0 22-24 32-24a12 12 0 1 1 0 24C38 28 26 4 16 4z"/></svg></span><div id="thema"></div></div>
+  <div class="oben"><span class="nx-logo" aria-label="Circulus">CIRCULU<svg viewBox="0 0 64 32" aria-hidden="true"><path d="M16 4a12 12 0 1 0 0 24c10 0 22-24 32-24a12 12 0 1 1 0 24C38 28 26 4 16 4z"/></svg></span><div id="thema" class="nx-werkzeuge"></div></div>
   <header class="kopf">
-    <div class="nx-label">Serious Game · Kreislaufwirtschaft</div>
-    <h1>Vom Pilot zur <em>Transformation</em>.</h1>
-    <p class="lead">Ein Serious Game über die Transformation eines Industrieunternehmens zur Kreislaufwirtschaft: Marge, CO2 und Resilienz im Zusammenspiel von Geschäftsmodell, Produktdesign, Kunden, Supply Chain und Organisation.</p>
+    <div class="nx-label"><span class="t-de">Serious Game · Kreislaufwirtschaft</span><span class="t-en">Serious game · Circular economy</span></div>
+    <h1><span class="t-de">Vom Pilot zur </span><span class="t-en">From pilot to </span><em><span class="t-de">Transformation</span><span class="t-en">transformation</span></em>.</h1>
+    <p class="lead"><span class="t-de">Ein Serious Game über die Transformation eines Industrieunternehmens zur Kreislaufwirtschaft: Marge, CO2 und Resilienz im Zusammenspiel von Geschäftsmodell, Produktdesign, Kunden, Supply Chain und Organisation.</span><span class="t-en">A serious game about the transformation of an industrial company to a circular economy: margin, CO2 and resilience in the interplay of business model, product design, customers, supply chain and organization.</span></p>
   </header>
   <div class="karten">
-    <a class="karte haupt" href="spiel/"><span class="zeile"><span class="nx-label">01 · Prototyp</span><span class="pfeil" aria-hidden="true">→</span></span><b>Spiel</b><span class="text">Führe ein Unternehmen der industriellen Fertigung in 24 Runden (12 Jahre, jedes Kapitel ein Jahr) durch die Transformation zur Kreislaufwirtschaft. Entscheiden, Ereignisse meistern, am Schluss die Bilanz gegen «Abwarten» mit deinen persönlichen AHA-Erlebnissen.</span></a>
-    <a class="karte" href="systemkarte.html"><span class="zeile"><span class="nx-label">02 · Causal Loop Diagram</span><span class="pfeil" aria-hidden="true">→</span></span><b>Systemkarte</b><span class="text">Das Gesamtsystem interaktiv: Kapitel-Schritte, zentrale Kreisläufe, Volltextsuche und DE/EN.</span></a>
-    <a class="karte" href="storyline.html"><span class="zeile"><span class="nx-label">03 · Acht Kapitel</span><span class="pfeil" aria-hidden="true">→</span></span><b>Storyline</b><span class="text">Vom Pilot zur Transformation: Entscheidungen, AHA-Erlebnisse, CLD- und CBM-Logik mit R-Strategien und Geschäftsmodell-Mustern.</span></a>
-    <a class="karte" href="testlauf.html"><span class="zeile"><span class="nx-label">04 · Rechenkern</span><span class="pfeil" aria-hidden="true">→</span></span><b>Testlauf</b><span class="text">Fünf Teststrategien über 24 Runden in drei Szenarien, mit automatischer Prüfung der AHA-Erlebnisse. Erste Annahmen, nicht kalibriert.</span></a>
+    <a class="karte haupt" href="spiel/"><span class="zeile"><span class="nx-label">01 · <span class="t-de">Prototyp</span><span class="t-en">Prototype</span></span><span class="pfeil" aria-hidden="true">→</span></span><b><span class="t-de">Spiel</span><span class="t-en">Game</span></b><span class="text"><span class="t-de">Führe ein Unternehmen der industriellen Fertigung in 24 Runden (12 Jahre, jedes Kapitel ein Jahr) durch die Transformation zur Kreislaufwirtschaft. Entscheiden, Ereignisse meistern, am Schluss die Bilanz gegen «Abwarten» mit deinen persönlichen AHA-Erlebnissen.</span><span class="t-en">Lead an industrial manufacturing company through the transformation to a circular economy in 24 rounds (12 years, each chapter one year). Decide, handle events, and at the end compare your results with “waiting”, including your personal AHA moments.</span></span></a>
+    <a class="karte" href="systemkarte.html"><span class="zeile"><span class="nx-label">02 · Causal Loop Diagram</span><span class="pfeil" aria-hidden="true">→</span></span><b><span class="t-de">Systemkarte</span><span class="t-en">System map</span></b><span class="text"><span class="t-de">Das Gesamtsystem interaktiv: Kapitel-Schritte, zentrale Kreisläufe, Volltextsuche und DE/EN.</span><span class="t-en">The whole system, interactive: chapter steps, key loops, full-text search and DE/EN.</span></span></a>
+    <a class="karte" href="storyline.html"><span class="zeile"><span class="nx-label">03 · <span class="t-de">Acht Kapitel</span><span class="t-en">Eight chapters</span></span><span class="pfeil" aria-hidden="true">→</span></span><b>Storyline</b><span class="text"><span class="t-de">Vom Pilot zur Transformation: Entscheidungen, AHA-Erlebnisse, CLD- und CBM-Logik mit R-Strategien und Geschäftsmodell-Mustern.</span><span class="t-en">From pilot to transformation: decisions, AHA moments, CLD and CBM logic with R-strategies and business model patterns.</span></span></a>
+    <a class="karte" href="testlauf.html"><span class="zeile"><span class="nx-label">04 · <span class="t-de">Rechenkern</span><span class="t-en">Simulation core</span></span><span class="pfeil" aria-hidden="true">→</span></span><b><span class="t-de">Testlauf</span><span class="t-en">Test run</span></b><span class="text"><span class="t-de">Fünf Teststrategien über 24 Runden in drei Szenarien, mit automatischer Prüfung der AHA-Erlebnisse. Erste Annahmen, nicht kalibriert.</span><span class="t-en">Five test strategies over 24 rounds in three scenarios, with automatic checks of the AHA moments. First assumptions, not calibrated.</span></span></a>
   </div>
-  <footer>Arbeitsstand, Entwurf.</footer>
+  <footer><span class="t-de">Arbeitsstand, Entwurf.</span><span class="t-en">Work in progress, draft.</span></footer>
 </main>
-<script>if (window.circulusSchalter) window.circulusSchalter(document.getElementById("thema"));</script>
+<script>if (window.circulusSprachwahl) window.circulusSprachwahl(document.getElementById("thema")); if (window.circulusSchalter) window.circulusSchalter(document.getElementById("thema"));</script>
 </body>
 </html>
