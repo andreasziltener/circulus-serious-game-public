@@ -747,7 +747,7 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
   // Aufruf aus dem Spiel: systemkarte.html#auswahl=Name&markiert=A,B,C (englische Namen)
   (function ausAdresse() {
     const p = new URLSearchParams(location.hash.slice(1));
-    const ids = (p.get("markiert") || "").split(",").map(x => decodeURIComponent(x.trim())).filter(x => byId[x]);
+    const ids = (p.get("markiert") || "").split(",").map(x => x.trim()).filter(x => byId[x]);
     const sel = p.get("auswahl") && byId[p.get("auswahl")] ? p.get("auswahl") : null;
     if (!ids.length && !sel) return;
     marked = new Set(ids);
