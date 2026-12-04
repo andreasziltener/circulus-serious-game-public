@@ -247,7 +247,6 @@ button:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); ou
 .band-sub { font-family: var(--font-ui); font-size: 12px; fill: var(--band-ink); opacity: .85; }
 .edge { fill: none; stroke-width: 1.25; opacity: .78; transition: opacity .15s; }
 .edge.p { stroke: var(--plus); } .edge.m { stroke: var(--minus); } .edge.v { stroke: var(--prereq); stroke-dasharray: 2 4; stroke-width: 1.6; }
-.edge.new { stroke-dasharray: 6 4; }
 svg.focus .edge.hot { opacity: 1; }
 .edge.gone { stroke-dasharray: 2 3; opacity: .55; }
 .edge.old { opacity: .38; }
@@ -259,7 +258,6 @@ svg.focus .edge.hot { opacity: 1; }
 .node.c-dec rect.box { fill: var(--lever); stroke: var(--lever-edge); stroke-width: 1.4; }
 .node.c-event rect.box { fill: var(--event-bg); stroke: var(--minus); stroke-width: 1.5; }
 .node.c-res rect.box { fill: var(--result-bg); stroke: var(--result-edge); stroke-width: 2.2; }
-.node.s-new rect.box { stroke-dasharray: 5 3; }
 .node.s-gone rect.box { stroke: var(--minus); stroke-dasharray: 2 3; }
 .node.s-gone text { text-decoration: line-through; }
 .node text { font-family: var(--font-label); font-size: 12.5px; font-weight: 500; fill: var(--fg); text-anchor: middle; dominant-baseline: central; pointer-events: none; }
@@ -305,9 +303,6 @@ svg.loopmode .edge.hot.p, svg.loopmode .edge.hot.m { stroke-width: 3; }
       <p id="meta"></p>
     </div>
     <div class="controls">
-      <div><span class="ctl-label" data-i18n="view">Ansicht</span><span class="seg" role="group" id="g-view">
-        <button id="v-draft" data-view="draft" aria-pressed="true" data-i18n="draft">Entwurf</button><button id="v-orig" data-view="orig" aria-pressed="false" data-i18n="orig">Original CLD v4</button><button id="v-diff" data-view="diff" aria-pressed="false" data-i18n="diff">Änderungen</button>
-      </span></div>
       <div><span class="ctl-label" data-i18n="lang">Sprache</span><span class="seg" role="group" id="g-lang">
         <button id="l-de" data-lang="de" aria-pressed="true">DE</button><button id="l-en" data-lang="en" aria-pressed="false">EN</button>
       </span></div>
@@ -372,9 +367,8 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
       levers: "Hebel", event: "Ereignis", cbm: "CBM-Pfad", fresh: n => `${n} neue Variablen`,
       overview: "Übersicht", vars: "Variablen", rels: "Beziehungen", loops: "Kreisläufe", keyLoops: "Zentrale Kreisläufe",
       incomplete: "In dieser Ansicht nicht vollständig vorhanden.", legend: "Legende", kat: { dec: "Entscheidung", event: "Ereignis", ind: "Indikator", res: "Ergebnisgrösse" },
-      lg: ["Entscheidung – wählen die Spieler:innen (inkl. CBM-Pfade A, B1, B2, C, D)", "Ereignis – vom Spiel ausgelöst oder von aussen (Wirtschaftslage, Konkurrenz)", "Indikator – ergibt sich aus dem System", "Ergebnisgrösse – Marge (Cashflow), CO2, Resilienz", "Gestrichelter Rand: neue Variable (Vorschlag)", "<b>+</b> gleichgerichtet: mehr Ursache → mehr Wirkung", "<b>−</b> entgegengesetzt: mehr Ursache → weniger Wirkung", "Gestrichelt: neue Beziehung (Vorschlag)", "Voraussetzung – schaltet einen CBM-Pfad frei"],
+      lg: ["Entscheidung – wählen die Spieler:innen (inkl. CBM-Pfade A, B1, B2, C, D)", "Ereignis – vom Spiel ausgelöst oder von aussen (Wirtschaftslage, Konkurrenz)", "Indikator – ergibt sich aus dem System", "Ergebnisgrösse – Marge (Cashflow), CO2, Resilienz", "<b>+</b> gleichgerichtet: mehr Ursache → mehr Wirkung", "<b>−</b> entgegengesetzt: mehr Ursache → weniger Wirkung", "Voraussetzung – schaltet einen CBM-Pfad frei"],
       note1: "Ein Pfeil hat eine Polarität (+/−). Ob ein Kreislauf <b>verstärkend (R)</b> oder <b>ausgleichend (B)</b> ist, ergibt sich aus allen Pfeilen: Eine gerade Anzahl − ergibt R, eine ungerade B.",
-      note2: "Ansicht <b>Original CLD v4</b> zeigt nur Elemente aus der ursprünglichen Excel, <b>Änderungen</b> zeigt Vorschläge aus dem ersten Entwurf türkis, Vorschläge aus den Interviews orange und zum Entfernen vorgeschlagene Elemente rot.",
       back: "← Übersicht", affects: "Wirkt auf", affected: "Wird beeinflusst von", noOut: "Keine Wirkung in dieser Ansicht.",
       noIn: t => `Wird von nichts im Modell beeinflusst${t === "Hebel" ? " – typisch für einen Hebel" : t === "Ereignis" ? " – typisch für ein Ereignis" : t === "Extern" ? " – typisch für eine externe Grösse" : ""}.`,
       evidence: "Belege aus Interviews",
@@ -395,9 +389,8 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
       levers: "Levers", event: "Event", cbm: "CBM path", fresh: n => `${n} new variables`,
       overview: "Overview", vars: "Variables", rels: "Relations", loops: "Loops", keyLoops: "Key loops",
       incomplete: "Not complete in this view.", legend: "Legend", kat: { dec: "Decision", event: "Event", ind: "Indicator", res: "Outcome" },
-      lg: ["Decision – chosen by the players (incl. CBM paths A, B1, B2, C, D)", "Event – triggered by the game or from outside (economy, competition)", "Indicator – results from the system", "Outcome – margin (cash flow), CO2, resilience", "Dashed border: new variable (proposal)", "<b>+</b> same direction: more cause → more effect", "<b>−</b> opposite direction: more cause → less effect", "Dashed: new relation (proposal)", "Prerequisite – unlocks a CBM path"],
+      lg: ["Decision – chosen by the players (incl. CBM paths A, B1, B2, C, D)", "Event – triggered by the game or from outside (economy, competition)", "Indicator – results from the system", "Outcome – margin (cash flow), CO2, resilience", "<b>+</b> same direction: more cause → more effect", "<b>−</b> opposite direction: more cause → less effect", "Prerequisite – unlocks a CBM path"],
       note1: "Each arrow has a polarity (+/−). Whether a loop is <b>reinforcing (R)</b> or <b>balancing (B)</b> follows from all its arrows: an even number of − gives R, an odd number gives B.",
-      note2: "The <b>Original CLD v4</b> view shows only elements from the original spreadsheet. <b>Changes</b> shows proposals from the first draft in teal, proposals from the interviews in orange and elements proposed for removal in red.",
       back: "← Overview", affects: "Affects", affected: "Affected by", noOut: "No effect in this view.",
       noIn: t => `Not influenced by anything in the model${t === "Hebel" ? " – typical for a lever" : t === "Ereignis" ? " – typical for an event" : t === "Extern" ? " – typical for an external factor" : ""}.`,
       evidence: "Interview evidence",
@@ -538,7 +531,6 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
     document.querySelectorAll("[data-i18n]").forEach(x => { x.textContent = t(x.dataset.i18n); });
     svg.setAttribute("aria-label", t("svg"));
     document.getElementById("chapters").setAttribute("aria-label", t("chapters"));
-    document.getElementById("g-view").setAttribute("aria-label", t("view"));
     document.getElementById("g-lang").setAttribute("aria-label", t("lang"));
     [["z-in", "zin"], ["z-out", "zout"], ["z-fit", "fitT"], ["z-full", "full"], ["q-clear", "clear"]].forEach(([id, k]) => { const b = document.getElementById(id); b.title = t(k); b.setAttribute("aria-label", t(k)); });
     const q = document.getElementById("q"); q.placeholder = t("search"); q.setAttribute("aria-label", t("search")); q.title = t("search") + " ( / )";
@@ -647,10 +639,8 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
     `<rect x="3" y="3" width="40" height="16" rx="2" style="fill:var(--event-bg);stroke:var(--minus);stroke-width:1.5"/>`,
     `<rect x="3" y="3" width="40" height="16" rx="2" style="fill:var(--surface);stroke:var(--line-strong)"/>`,
     `<rect x="3" y="3" width="40" height="16" rx="2" style="fill:var(--result-bg);stroke:var(--result-edge);stroke-width:2.2"/>`,
-    `<rect x="3" y="3" width="40" height="16" rx="2" style="fill:var(--surface);stroke:var(--line-strong);stroke-dasharray:5 3"/>`,
     `<path d="M2 11 H38" style="stroke:var(--plus);stroke-width:1.5"/><path d="M36 7 L43 11 L36 15z" style="fill:var(--plus)"/>`,
     `<path d="M2 11 H38" style="stroke:var(--minus);stroke-width:1.5"/><path d="M36 7 L43 11 L36 15z" style="fill:var(--minus)"/>`,
-    `<path d="M2 11 H38" style="stroke:var(--plus);stroke-width:1.5;stroke-dasharray:6 4"/><path d="M36 7 L43 11 L36 15z" style="fill:var(--plus)"/>`,
     `<path d="M2 11 H38" style="stroke:var(--prereq);stroke-width:1.6;stroke-dasharray:2 4"/><path d="M36 7 L43 11 L36 15z" style="fill:var(--prereq)"/>`
   ];
 
@@ -673,8 +663,7 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
         : `<li><button disabled><span class="lt">·</span><span class="nm">${esc(L(kl.name, kl.name_en))}<span class="chain">${t("incomplete")}</span></span><span></span></button></li>`).join("")}</ul>
       <h3>${t("legend")}</h3>
       <div class="legend">${LEG.map((g, i) => legendSVG(g) + `<span>${t("lg")[i]}</span>`).join("")}</div>
-      <p class="note" style="margin-top:12px">${t("note1")}</p>
-      <p class="note">${t("note2")}</p>`;
+      <p class="note" style="margin-top:12px">${t("note1")}</p>`;
     bindLoopButtons();
   }
 
@@ -829,10 +818,6 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
   document.addEventListener("keydown", ev => { if (ev.key === "Escape" && (state.sel || state.loop)) { state.sel = null; state.loop = null; highlight(); renderSide(); } });
 
   // ---------- Bedienelemente ----------
-  document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => {
-    state.view = b.dataset.view; state.loop = null;
-    document.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); apply(); search();
-  });
   function setLang(l) {
     state.lang = l; try { localStorage.setItem("circulus-lang", l); } catch (e) {}
     document.querySelectorAll("[data-lang]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.lang === l)));
