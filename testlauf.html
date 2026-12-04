@@ -6,51 +6,150 @@
 <title>Circulus Testlauf</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
 <style>
+/* Circulus Look – gemeinsame Gestaltung aller Seiten (Spiel, Übersicht, Storyline, Systemkarte, Testlauf).
+   Wurzeln in der Circulus-CI (Poppins, Grün, ∞-Schlaufe), Aufbau nach modernen Tool-Seiten: dunkler Grund mit Raster,
+   Monospace-Labels, Leuchtakzent. Standard ist «Night»; html[data-theme="day"] ist die helle Variante für Beamer und Druck.
+   Die Seiten verwenden ihre eigenen Variablennamen und verweisen auf die --nx-Werte hier. */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap");
+
 :root {
-  --bg: #F3F5F4; --surface: #FFFFFF; --fg: #17232A; --muted: #5B6B72; --line: #D3DBDD; --grid: #E7ECED;
-  --accent: #0B7A88; --ok: #1F7A3A; --ok-bg: #E3F1E6; --bad: #B5432D; --bad-bg: #F8E3DD;
+  --nx-bg: #050B16; --nx-raster: rgba(120, 160, 230, .055);
+  --nx-surface: #0A1424; --nx-raised: #0F1C31; --nx-sunken: #07101E;
+  --nx-line: rgba(140, 175, 240, .15); --nx-line-strong: rgba(140, 175, 240, .32);
+  --nx-fg: #EAF1FA; --nx-muted: #95A4BA; --nx-faint: #66768F;
+  --nx-accent: #2CE88A; --nx-accent-ink: #03170C; --nx-accent-soft: rgba(44, 232, 138, .13);
+  --nx-cyan: #3DD9F0;
+  --nx-dec: #F2C94C; --nx-dec-bg: rgba(242, 201, 76, .10); --nx-dec-edge: rgba(242, 201, 76, .55); --nx-dec-ink: #1E1A0A;
+  --nx-ev: #FF7A59; --nx-ev-bg: rgba(255, 122, 89, .13);
+  --nx-ind-edge: #7D8DA6;
+  --nx-res: #2CE88A; --nx-res-bg: rgba(44, 232, 138, .12);
+  --nx-gut: #2CE88A; --nx-gut-bg: rgba(44, 232, 138, .14);
+  --nx-schlecht: #FF7A59; --nx-schlecht-bg: rgba(255, 122, 89, .14);
+  --nx-neutral: #95A4BA; --nx-neutral-bg: rgba(149, 164, 186, .14);
+  --nx-warn: #F2C94C;
+  --nx-aha: #F07CD0; --nx-aha-bg: rgba(240, 124, 208, .10);
+  --nx-glow: 0 0 0 1px rgba(44, 232, 138, .55), 0 0 22px rgba(44, 232, 138, .22);
+  --nx-schatten: 0 24px 60px rgba(0, 0, 0, .5);
+  --nx-overlay: rgba(2, 6, 14, .72);
+  --nx-font-h: "Poppins", "IBM Plex Sans", system-ui, sans-serif;
+  --nx-font: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --nx-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+:root[data-theme="day"] {
+  --nx-bg: #F3F6FA; --nx-raster: rgba(30, 60, 120, .05);
+  --nx-surface: #FFFFFF; --nx-raised: #F6F8FC; --nx-sunken: #EDF1F7;
+  --nx-line: rgba(20, 40, 80, .13); --nx-line-strong: rgba(20, 40, 80, .28);
+  --nx-fg: #0E1A2B; --nx-muted: #52617A; --nx-faint: #8592A8;
+  --nx-accent: #0E9F5F; --nx-accent-ink: #FFFFFF; --nx-accent-soft: rgba(14, 159, 95, .10);
+  --nx-cyan: #0A87A8;
+  --nx-dec: #E8B825; --nx-dec-bg: #FEF6D6; --nx-dec-edge: #C9A227; --nx-dec-ink: #1E1A0A;
+  --nx-ev: #C9452A; --nx-ev-bg: #FBE7E0;
+  --nx-ind-edge: #8E9DA3;
+  --nx-res: #1F8A4C; --nx-res-bg: #DDF3E6;
+  --nx-gut: #1F8A4C; --nx-gut-bg: #E3F3E9;
+  --nx-schlecht: #C9452A; --nx-schlecht-bg: #FBE7E0;
+  --nx-neutral: #52617A; --nx-neutral-bg: #ECEFF4;
+  --nx-warn: #A87C00;
+  --nx-aha: #A3348A; --nx-aha-bg: #F9E7F3;
+  --nx-glow: 0 0 0 1px rgba(14, 159, 95, .55);
+  --nx-schatten: 0 14px 40px rgba(15, 30, 60, .14);
+  --nx-overlay: rgba(14, 26, 43, .45);
+  color-scheme: light;
+}
+
+/* Raster im Hintergrund (wie auf den Vorbildseiten) */
+html { min-height: 100%; background-color: var(--nx-bg); }
+body {
+  min-height: 100vh;
+  background-color: var(--nx-bg) !important;
+  background-image: linear-gradient(var(--nx-raster) 1px, transparent 1px), linear-gradient(90deg, var(--nx-raster) 1px, transparent 1px) !important;
+  background-size: 44px 44px !important;
+  background-attachment: fixed !important;
+}
+h1, h2, h3, .nx-h { font-family: var(--nx-font-h); letter-spacing: -.01em; }
+::selection { background: var(--nx-accent); color: var(--nx-accent-ink); }
+
+/* Kleines Label in Grossbuchstaben (Monospace) */
+.nx-label { font-family: var(--nx-mono); font-size: 11.5px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--nx-accent); }
+.nx-akzent { color: var(--nx-accent); }
+
+/* Logo CIRCULU∞ */
+.nx-logo { display: inline-flex; align-items: center; gap: 1px; font-family: var(--nx-font-h); font-weight: 700; font-size: 20px; letter-spacing: .05em; color: var(--nx-fg); text-decoration: none; line-height: 1; }
+.nx-logo svg { width: 32px; height: 17px; display: block; }
+.nx-logo path { fill: none; stroke: var(--nx-accent); stroke-width: 5; stroke-linecap: round; }
+
+/* Umschalter Night / Day */
+.nx-schalter { display: inline-flex; gap: 3px; padding: 3px; background: var(--nx-raised); border: 1px solid var(--nx-line); border-radius: 999px; }
+.nx-schalter button { font: inherit; font-family: var(--nx-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; border: 0; background: none; color: var(--nx-muted); padding: 4px 11px; border-radius: 999px; cursor: pointer; }
+.nx-schalter button[aria-pressed="true"] { background: var(--nx-accent); color: var(--nx-accent-ink); font-weight: 600; }
+.nx-schalter button:focus-visible { outline: 2px solid var(--nx-accent); outline-offset: 2px; }
+
+</style>
+<script>
+/* Circulus Look: Darstellung Night (Standard) oder Day, gemeinsam für alle Seiten (localStorage «circulus-theme»).
+   Früh im <head> laden, damit die Seite nicht kurz hell aufblitzt. circulusSchalter(ziel) baut den Umschalter ein. */
+(function () {
+  var K = "circulus-theme", t = null;
+  try { t = localStorage.getItem(K); } catch (e) {}
+  document.documentElement.dataset.theme = t === "day" ? "day" : "night";
+  window.circulusThema = function (neu) {
+    document.documentElement.dataset.theme = neu;
+    try { localStorage.setItem(K, neu); } catch (e) {}
+    document.querySelectorAll(".nx-schalter button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.t === neu)); });
+    document.dispatchEvent(new CustomEvent("circulus-thema", { detail: neu }));
+  };
+  window.circulusSchalter = function (ziel) {
+    var g = document.createElement("div");
+    g.className = "nx-schalter"; g.setAttribute("role", "group"); g.setAttribute("aria-label", "Darstellung");
+    [["night", "Night"], ["day", "Day"]].forEach(function (x) {
+      var b = document.createElement("button");
+      b.type = "button"; b.dataset.t = x[0]; b.textContent = x[1];
+      b.setAttribute("aria-pressed", String(document.documentElement.dataset.theme === x[0]));
+      b.onclick = function () { window.circulusThema(x[0]); };
+      g.appendChild(b);
+    });
+    if (ziel) ziel.appendChild(g);
+    return g;
+  };
+})();
+
+</script>
+<style>
+/* Farben aus dem gemeinsamen Circulus-Look (werkzeuge/look.css): Night ist Standard, Day über html[data-theme="day"] */
+:root {
+  --bg: var(--nx-bg); --surface: var(--nx-surface); --fg: var(--nx-fg); --muted: var(--nx-muted); --line: var(--nx-line); --grid: var(--nx-line);
+  --accent: var(--nx-accent); --ok: var(--nx-gut); --ok-bg: var(--nx-gut-bg); --bad: var(--nx-schlecht); --bad-bg: var(--nx-schlecht-bg);
   /* Strategiefarben (Entscheid Team): Abwarten grau, Nur Recycling gelb, Refurbishment schnell rot, Organisation zuerst blau, Volle Transformation grün */
-  --s1: #8a949c; --s2: #e3a400; --s3: #d8432f; --s4: #2a78d6; --s5: #1a9e6a;
-  --font-ui: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --s1: #8d979f; --s2: #e6b220; --s3: #ec5a45; --s4: #4a92ec; --s5: #2CE88A;
+  --font-ui: var(--nx-font); --font-mono: var(--nx-mono);
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #111719; --surface: #1A2327; --fg: #E5ECEE; --muted: #95A5AC; --line: #2C393E; --grid: #243034;
-  --accent: #3CC3D3; --ok: #6FCF8A; --ok-bg: #1B3324; --bad: #FF8C70; --bad-bg: #3A2019;
-  --s1: #8d979f; --s2: #e6b220; --s3: #ec5a45; --s4: #4a92ec; --s5: #2bb47e;
-  color-scheme: dark;
-} }
-:root[data-theme="dark"] {
-  --bg: #111719; --surface: #1A2327; --fg: #E5ECEE; --muted: #95A5AC; --line: #2C393E; --grid: #243034;
-  --accent: #3CC3D3; --ok: #6FCF8A; --ok-bg: #1B3324; --bad: #FF8C70; --bad-bg: #3A2019;
-  --s1: #8d979f; --s2: #e6b220; --s3: #ec5a45; --s4: #4a92ec; --s5: #2bb47e;
-  color-scheme: dark;
-}
+:root[data-theme="day"] { --s1: #8a949c; --s2: #e3a400; --s3: #d8432f; --s4: #2a78d6; --s5: #1a9e6a; }
 * { box-sizing: border-box; }
 body { margin: 0; background: var(--bg); color: var(--fg); font-family: var(--font-ui); font-size: 14px; line-height: 1.5; }
 main { max-width: 1180px; margin: 0 auto; padding: 24px 16px 64px; }
-h1 { font-size: 22px; font-weight: 600; margin: 0; letter-spacing: -.01em; }
-h2 { font-size: 16px; font-weight: 600; margin: 36px 0 4px; }
+h1 { font-size: clamp(30px, 5vw, 42px); font-weight: 700; margin: 6px 0 0; letter-spacing: -.01em; }
+.oben { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; background: color-mix(in srgb, var(--surface) 82%, transparent); border: 1px solid var(--line); border-radius: 14px; }
+h2 { font-size: 21px; font-weight: 600; margin: 40px 0 6px; }
 .sub { color: var(--muted); margin: 4px 0 0; font-size: 13px; }
 p.lead { color: var(--muted); margin: 0 0 14px; max-width: 75ch; font-size: 13.5px; }
-.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 12px 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; margin-top: 16px; }
+.bar { position: sticky; top: 0; z-index: 5; background: color-mix(in srgb, var(--bg) 86%, transparent); backdrop-filter: blur(10px); padding: 12px 0; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 10px 20px; align-items: center; margin-top: 16px; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--surface); }
 .seg button { font: inherit; border: 0; background: none; padding: 5px 12px; font-size: 13px; cursor: pointer; color: var(--muted); }
 .seg button + button { border-left: 1px solid var(--line); }
-.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
-.lbl { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 6px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--nx-accent-ink); font-weight: 600; }
+.lbl { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); margin-right: 6px; }
 .legend { display: flex; flex-wrap: wrap; gap: 6px 16px; font-size: 13px; }
 .legend span { display: inline-flex; align-items: center; gap: 6px; }
 .legend i { width: 14px; height: 3px; border-radius: 2px; display: inline-block; }
 .strat { display: grid; grid-template-columns: repeat(auto-fill, minmax(210px, 1fr)); gap: 10px; margin-top: 12px; }
-.strat div { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; font-size: 12.5px; color: var(--muted); }
+.strat div { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 10px 12px; font-size: 12.5px; color: var(--muted); }
 .strat b { display: flex; align-items: center; gap: 7px; color: var(--fg); font-weight: 600; font-size: 13px; margin-bottom: 2px; }
 .strat i { width: 14px; height: 3px; border-radius: 2px; }
 .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 12px; }
 .grid.big { grid-template-columns: repeat(auto-fill, minmax(360px, 1fr)); }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 12px 12px 6px; position: relative; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 12px 12px 6px; position: relative; }
 .card h3 { margin: 0; font-size: 13.5px; font-weight: 600; }
 .card .hint { font-size: 12px; color: var(--muted); margin: 0 0 4px; }
 svg.chart { width: 100%; height: auto; max-height: 260px; display: block; overflow: visible; }
@@ -59,7 +158,7 @@ svg.chart text { font-family: var(--font-ui); font-size: 10.5px; fill: var(--mut
 .tip i { display: inline-block; width: 10px; height: 3px; border-radius: 2px; margin-right: 5px; vertical-align: middle; }
 table { width: 100%; border-collapse: collapse; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; font-size: 13px; }
 th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
-th { font-size: 11px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); font-weight: 500; }
+th { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .1em; color: var(--accent); font-weight: 500; }
 td.num { font-family: var(--font-mono); font-size: 12px; white-space: nowrap; }
 .badge { display: inline-block; padding: 1px 8px; border-radius: 10px; font-size: 12px; font-weight: 600; white-space: nowrap; }
 .badge.ok { background: var(--ok-bg); color: var(--ok); }
@@ -70,11 +169,16 @@ ul.notes { margin: 6px 0 0; padding-left: 18px; color: var(--muted); font-size: 
 ul.notes li { margin: 2px 0; }
 details { margin-top: 10px; }
 summary { cursor: pointer; color: var(--accent); font-size: 13px; }
+#einst { display: flex; flex-wrap: wrap; gap: 10px 18px; }
+#einst label { display: inline-flex; flex-direction: column; gap: 4px; }
+#einst .lbl { margin: 0; }
 </style>
 </head>
 <body>
 <main>
-  <h1>Circulus Rechenkern: Testlauf</h1>
+  <div class="oben"><a class="nx-logo" href="./" aria-label="Circulus, zur Übersicht">CIRCULU<svg viewBox="0 0 64 32" aria-hidden="true"><path d="M16 4a12 12 0 1 0 0 24c10 0 22-24 32-24a12 12 0 1 1 0 24C38 28 26 4 16 4z"/></svg></a><div id="thema"></div></div>
+  <div class="nx-label" style="margin-top:26px">Rechenkern</div>
+  <h1>Der <span class="nx-akzent">Testlauf</span></h1>
   <p class="sub" id="meta"></p>
   <p class="lead" style="margin-top:12px">Fünf Teststrategien werden über 24 Runden (12 Jahre) automatisch durchgespielt: im ruhigen Umfeld, in Krisenjahren und in einem Markt, der grüner wird. So sehen wir, ob das Modell plausibel rechnet und ob die AHA-Erlebnisse der Storyline von selbst entstehen. Alle Grössen laufen auf der Skala 0–100; ohne Entscheidungen bleibt das System im Gleichgewicht.</p>
 
@@ -871,6 +975,7 @@ function render() {
   renderVar();
 }
 renderChecks(); renderNotes(); renderFinanz(); render();
+if (window.circulusSchalter) window.circulusSchalter(document.getElementById("thema"));
 </script>
 </body>
 </html>

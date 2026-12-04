@@ -7,43 +7,137 @@
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@500&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Sans:wght@400;500;600&display=swap">
+<style>
+/* Circulus Look – gemeinsame Gestaltung aller Seiten (Spiel, Übersicht, Storyline, Systemkarte, Testlauf).
+   Wurzeln in der Circulus-CI (Poppins, Grün, ∞-Schlaufe), Aufbau nach modernen Tool-Seiten: dunkler Grund mit Raster,
+   Monospace-Labels, Leuchtakzent. Standard ist «Night»; html[data-theme="day"] ist die helle Variante für Beamer und Druck.
+   Die Seiten verwenden ihre eigenen Variablennamen und verweisen auf die --nx-Werte hier. */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap");
+
+:root {
+  --nx-bg: #050B16; --nx-raster: rgba(120, 160, 230, .055);
+  --nx-surface: #0A1424; --nx-raised: #0F1C31; --nx-sunken: #07101E;
+  --nx-line: rgba(140, 175, 240, .15); --nx-line-strong: rgba(140, 175, 240, .32);
+  --nx-fg: #EAF1FA; --nx-muted: #95A4BA; --nx-faint: #66768F;
+  --nx-accent: #2CE88A; --nx-accent-ink: #03170C; --nx-accent-soft: rgba(44, 232, 138, .13);
+  --nx-cyan: #3DD9F0;
+  --nx-dec: #F2C94C; --nx-dec-bg: rgba(242, 201, 76, .10); --nx-dec-edge: rgba(242, 201, 76, .55); --nx-dec-ink: #1E1A0A;
+  --nx-ev: #FF7A59; --nx-ev-bg: rgba(255, 122, 89, .13);
+  --nx-ind-edge: #7D8DA6;
+  --nx-res: #2CE88A; --nx-res-bg: rgba(44, 232, 138, .12);
+  --nx-gut: #2CE88A; --nx-gut-bg: rgba(44, 232, 138, .14);
+  --nx-schlecht: #FF7A59; --nx-schlecht-bg: rgba(255, 122, 89, .14);
+  --nx-neutral: #95A4BA; --nx-neutral-bg: rgba(149, 164, 186, .14);
+  --nx-warn: #F2C94C;
+  --nx-aha: #F07CD0; --nx-aha-bg: rgba(240, 124, 208, .10);
+  --nx-glow: 0 0 0 1px rgba(44, 232, 138, .55), 0 0 22px rgba(44, 232, 138, .22);
+  --nx-schatten: 0 24px 60px rgba(0, 0, 0, .5);
+  --nx-overlay: rgba(2, 6, 14, .72);
+  --nx-font-h: "Poppins", "IBM Plex Sans", system-ui, sans-serif;
+  --nx-font: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --nx-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+:root[data-theme="day"] {
+  --nx-bg: #F3F6FA; --nx-raster: rgba(30, 60, 120, .05);
+  --nx-surface: #FFFFFF; --nx-raised: #F6F8FC; --nx-sunken: #EDF1F7;
+  --nx-line: rgba(20, 40, 80, .13); --nx-line-strong: rgba(20, 40, 80, .28);
+  --nx-fg: #0E1A2B; --nx-muted: #52617A; --nx-faint: #8592A8;
+  --nx-accent: #0E9F5F; --nx-accent-ink: #FFFFFF; --nx-accent-soft: rgba(14, 159, 95, .10);
+  --nx-cyan: #0A87A8;
+  --nx-dec: #E8B825; --nx-dec-bg: #FEF6D6; --nx-dec-edge: #C9A227; --nx-dec-ink: #1E1A0A;
+  --nx-ev: #C9452A; --nx-ev-bg: #FBE7E0;
+  --nx-ind-edge: #8E9DA3;
+  --nx-res: #1F8A4C; --nx-res-bg: #DDF3E6;
+  --nx-gut: #1F8A4C; --nx-gut-bg: #E3F3E9;
+  --nx-schlecht: #C9452A; --nx-schlecht-bg: #FBE7E0;
+  --nx-neutral: #52617A; --nx-neutral-bg: #ECEFF4;
+  --nx-warn: #A87C00;
+  --nx-aha: #A3348A; --nx-aha-bg: #F9E7F3;
+  --nx-glow: 0 0 0 1px rgba(14, 159, 95, .55);
+  --nx-schatten: 0 14px 40px rgba(15, 30, 60, .14);
+  --nx-overlay: rgba(14, 26, 43, .45);
+  color-scheme: light;
+}
+
+/* Raster im Hintergrund (wie auf den Vorbildseiten) */
+html { min-height: 100%; background-color: var(--nx-bg); }
+body {
+  min-height: 100vh;
+  background-color: var(--nx-bg) !important;
+  background-image: linear-gradient(var(--nx-raster) 1px, transparent 1px), linear-gradient(90deg, var(--nx-raster) 1px, transparent 1px) !important;
+  background-size: 44px 44px !important;
+  background-attachment: fixed !important;
+}
+h1, h2, h3, .nx-h { font-family: var(--nx-font-h); letter-spacing: -.01em; }
+::selection { background: var(--nx-accent); color: var(--nx-accent-ink); }
+
+/* Kleines Label in Grossbuchstaben (Monospace) */
+.nx-label { font-family: var(--nx-mono); font-size: 11.5px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--nx-accent); }
+.nx-akzent { color: var(--nx-accent); }
+
+/* Logo CIRCULU∞ */
+.nx-logo { display: inline-flex; align-items: center; gap: 1px; font-family: var(--nx-font-h); font-weight: 700; font-size: 20px; letter-spacing: .05em; color: var(--nx-fg); text-decoration: none; line-height: 1; }
+.nx-logo svg { width: 32px; height: 17px; display: block; }
+.nx-logo path { fill: none; stroke: var(--nx-accent); stroke-width: 5; stroke-linecap: round; }
+
+/* Umschalter Night / Day */
+.nx-schalter { display: inline-flex; gap: 3px; padding: 3px; background: var(--nx-raised); border: 1px solid var(--nx-line); border-radius: 999px; }
+.nx-schalter button { font: inherit; font-family: var(--nx-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; border: 0; background: none; color: var(--nx-muted); padding: 4px 11px; border-radius: 999px; cursor: pointer; }
+.nx-schalter button[aria-pressed="true"] { background: var(--nx-accent); color: var(--nx-accent-ink); font-weight: 600; }
+.nx-schalter button:focus-visible { outline: 2px solid var(--nx-accent); outline-offset: 2px; }
+
+</style>
+<script>
+/* Circulus Look: Darstellung Night (Standard) oder Day, gemeinsam für alle Seiten (localStorage «circulus-theme»).
+   Früh im <head> laden, damit die Seite nicht kurz hell aufblitzt. circulusSchalter(ziel) baut den Umschalter ein. */
+(function () {
+  var K = "circulus-theme", t = null;
+  try { t = localStorage.getItem(K); } catch (e) {}
+  document.documentElement.dataset.theme = t === "day" ? "day" : "night";
+  window.circulusThema = function (neu) {
+    document.documentElement.dataset.theme = neu;
+    try { localStorage.setItem(K, neu); } catch (e) {}
+    document.querySelectorAll(".nx-schalter button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.t === neu)); });
+    document.dispatchEvent(new CustomEvent("circulus-thema", { detail: neu }));
+  };
+  window.circulusSchalter = function (ziel) {
+    var g = document.createElement("div");
+    g.className = "nx-schalter"; g.setAttribute("role", "group"); g.setAttribute("aria-label", "Darstellung");
+    [["night", "Night"], ["day", "Day"]].forEach(function (x) {
+      var b = document.createElement("button");
+      b.type = "button"; b.dataset.t = x[0]; b.textContent = x[1];
+      b.setAttribute("aria-pressed", String(document.documentElement.dataset.theme === x[0]));
+      b.onclick = function () { window.circulusThema(x[0]); };
+      g.appendChild(b);
+    });
+    if (ziel) ziel.appendChild(g);
+    return g;
+  };
+})();
+
+</script>
 <style>
 /* Layout: App über die volle Höhe – Kopfzeile, Kapitel-Leiste, darunter Diagramm (links) und Detailspalte (rechts). */
+/* Farben aus dem gemeinsamen Circulus-Look (werkzeuge/look.css): Night ist Standard, Day über html[data-theme="day"] */
 :root {
-  --bg: #F3F5F4; --surface: #FFFFFF; --fg: #17232A; --muted: #5B6B72; --line: #D3DBDD; --line-strong: #8E9DA3;
+  --bg: var(--nx-bg); --surface: var(--nx-surface); --fg: var(--nx-fg); --muted: var(--nx-muted); --line: var(--nx-line); --line-strong: var(--nx-line-strong);
+  --band-soc: rgba(110, 200, 140, .07); --band-org: rgba(170, 140, 255, .07); --band-eco: rgba(90, 160, 255, .07); --band-circ: rgba(60, 220, 200, .07); --band-env: rgba(255, 170, 90, .07);
+  --band-ink: var(--nx-muted);
+  --plus: #B7C4D6; --minus: var(--nx-ev); --prereq: #A98BFF;
+  --lever: var(--nx-dec); --lever-edge: #8F7210; --lever-ink: var(--nx-dec-ink);
+  --event-bg: var(--nx-ev-bg); --ext-bg: var(--nx-raised); --result-bg: var(--nx-res-bg); --result-edge: var(--nx-res);
+  --accent: var(--nx-accent); --accent-soft: var(--nx-accent-soft);
+  --loop-r: var(--nx-cyan); --loop-b: #F0A43A;
+  --font-ui: var(--nx-font);
+  --font-label: "IBM Plex Sans Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
+  --font-mono: var(--nx-mono);
+}
+:root[data-theme="day"] {
   --band-soc: #E6F0E1; --band-org: #ECE7F4; --band-eco: #E3ECF6; --band-circ: #E0EEEC; --band-env: #F6EBDD;
   --band-ink: #4A5A61;
-  --plus: #3F4E57; --minus: #C23B1C; --prereq: #7650C9;
-  --lever: #F7CF4A; --lever-edge: #A88200; --lever-ink: #1E1A0A;
-  --event-bg: #FBE4DC; --ext-bg: #E6ECEE; --result-bg: #D8F0E0; --result-edge: #1F7A3A;
-  --accent: #0B7A88; --accent-soft: rgba(11,122,136,.16);
+  --plus: #3F4E57; --prereq: #7650C9; --lever-edge: #A88200;
   --loop-r: #0B7A88; --loop-b: #B86E00;
-  --font-ui: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
-  --font-label: "IBM Plex Sans Condensed", "Arial Narrow", "Helvetica Neue", Arial, sans-serif;
-  --font-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
-}
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #111719; --surface: #1A2327; --fg: #E5ECEE; --muted: #95A5AC; --line: #2C393E; --line-strong: #5E6F76;
-  --band-soc: #18241A; --band-org: #201D2B; --band-eco: #172230; --band-circ: #142625; --band-env: #2A2118;
-  --band-ink: #A5B4BA;
-  --plus: #AEBBC1; --minus: #FF7B5E; --prereq: #B597FF;
-  --lever: #E7C24A; --lever-edge: #8F7210; --lever-ink: #1E1A0A;
-  --event-bg: #3A2019; --ext-bg: #26323A; --result-bg: #17392A; --result-edge: #6FCF8A;
-  --accent: #3CC3D3; --accent-soft: rgba(60,195,211,.18);
-  --loop-r: #3CC3D3; --loop-b: #F0A43A;
-  color-scheme: dark;
-} }
-:root[data-theme="dark"] {
-  --bg: #111719; --surface: #1A2327; --fg: #E5ECEE; --muted: #95A5AC; --line: #2C393E; --line-strong: #5E6F76;
-  --band-soc: #18241A; --band-org: #201D2B; --band-eco: #172230; --band-circ: #142625; --band-env: #2A2118;
-  --band-ink: #A5B4BA;
-  --plus: #AEBBC1; --minus: #FF7B5E; --prereq: #B597FF;
-  --lever: #E7C24A; --lever-edge: #8F7210; --lever-ink: #1E1A0A;
-  --event-bg: #3A2019; --ext-bg: #26323A; --result-bg: #17392A; --result-edge: #6FCF8A;
-  --accent: #3CC3D3; --accent-soft: rgba(60,195,211,.18);
-  --loop-r: #3CC3D3; --loop-b: #F0A43A;
-  color-scheme: dark;
 }
 html, body { height: 100%; }
 body { background: var(--bg); color: var(--fg); font-family: var(--font-ui); font-size: 14px; line-height: 1.45; }
@@ -53,17 +147,19 @@ button:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); ou
 
 /* Kopf */
 .top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 24px; }
-.title h1 { margin: 0; font-size: 19px; font-weight: 600; letter-spacing: -.01em; text-wrap: balance; }
+.title { display: grid; grid-template-columns: auto 1fr; column-gap: 14px; align-items: center; }
+.title .nx-logo { grid-row: span 2; padding-right: 14px; border-right: 1px solid var(--line); }
+.title h1 { margin: 0; font-size: 22px; font-weight: 700; letter-spacing: -.01em; text-wrap: balance; }
 .title p { margin: 2px 0 0; color: var(--muted); font-size: 12.5px; font-variant-numeric: tabular-nums; }
 .controls { display: flex; flex-wrap: wrap; gap: 8px 14px; align-items: center; }
 .seg { display: inline-flex; border: 1px solid var(--line); border-radius: 7px; overflow: hidden; background: var(--surface); }
 .seg button { border: 0; background: none; padding: 5px 11px; font-size: 12.5px; cursor: pointer; color: var(--muted); }
 .seg button + button { border-left: 1px solid var(--line); }
-.seg button[aria-pressed="true"] { background: var(--fg); color: var(--bg); }
-.ctl-label { font-size: 11px; text-transform: uppercase; letter-spacing: .08em; color: var(--muted); margin-right: 6px; }
+.seg button[aria-pressed="true"] { background: var(--accent); color: var(--nx-accent-ink); font-weight: 600; }
+.ctl-label { font-family: var(--font-mono); font-size: 11px; text-transform: uppercase; letter-spacing: .12em; color: var(--accent); margin-right: 6px; }
 
 /* Kapitel-Leiste */
-.chapters { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: stretch; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
+.chapters { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: stretch; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; }
 .steps { display: flex; gap: 4px; align-items: center; flex-wrap: wrap; }
 .steps button { min-width: 30px; height: 30px; border-radius: 15px; border: 1px solid var(--line); background: var(--bg); cursor: pointer; font-family: var(--font-mono); font-size: 12px; padding: 0 9px; }
 .steps button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
@@ -76,7 +172,7 @@ button:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); ou
 
 /* Hauptbereich */
 .main { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) 340px; gap: 10px; }
-.stage { position: relative; min-width: 0; min-height: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow: hidden; }
+.stage { position: relative; min-width: 0; min-height: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden; }
 .stage svg { width: 100%; height: 100%; display: block; touch-action: none; cursor: grab; user-select: none; }
 .stage svg.dragging { cursor: grabbing; }
 .zoom { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 4px; }
@@ -105,7 +201,7 @@ button:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); ou
 .results li.none:hover { background: none; }
 .hint { position: absolute; right: 12px; bottom: 12px; font-size: 11.5px; color: var(--muted); background: var(--surface); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); }
 
-.side { min-width: 0; min-height: 0; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.side { min-width: 0; min-height: 0; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; }
 .side h2 { font-size: 15px; margin: 0 0 6px; font-weight: 600; text-wrap: balance; }
 .side h3 { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: var(--muted); margin: 18px 0 8px; font-weight: 600; }
 .side p { margin: 0 0 8px; }
@@ -204,6 +300,7 @@ svg.loopmode .edge.hot.p, svg.loopmode .edge.hot.m { stroke-width: 3; }
 <div class="app">
   <header class="top">
     <div class="title">
+      <a class="nx-logo" href="./" aria-label="Circulus, zur Übersicht">CIRCULU<svg viewBox="0 0 64 32" aria-hidden="true"><path d="M16 4a12 12 0 1 0 0 24c10 0 22-24 32-24a12 12 0 1 1 0 24C38 28 26 4 16 4z"/></svg></a>
       <h1 data-i18n="h1">Circulus Systemkarte</h1>
       <p id="meta"></p>
     </div>
@@ -214,6 +311,7 @@ svg.loopmode .edge.hot.p, svg.loopmode .edge.hot.m { stroke-width: 3; }
       <div><span class="ctl-label" data-i18n="lang">Sprache</span><span class="seg" role="group" id="g-lang">
         <button id="l-de" data-lang="de" aria-pressed="true">DE</button><button id="l-en" data-lang="en" aria-pressed="false">EN</button>
       </span></div>
+      <div id="thema"></div>
     </div>
   </header>
 
@@ -743,6 +841,7 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
   document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 
   fit(); setLang(state.lang); apply();
+  if (window.circulusSchalter) window.circulusSchalter(document.getElementById("thema"));
 
   // Aufruf aus dem Spiel: systemkarte.html#auswahl=Name&markiert=A,B,C (englische Namen)
   (function ausAdresse() {

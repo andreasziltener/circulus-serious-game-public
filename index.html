@@ -1,32 +1,158 @@
 <!doctype html>
 <html lang="de">
+<head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Circulus Serious Game</title>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;600&display=swap">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <style>
-:root { --bg: #F3F5F4; --surface: #FFFFFF; --fg: #17232A; --muted: #5B6B72; --line: #D3DBDD; --accent: #0B7A88; }
-@media (prefers-color-scheme: dark) { :root { --bg: #111719; --surface: #1A2327; --fg: #E5ECEE; --muted: #95A5AC; --line: #2C393E; --accent: #3CC3D3; color-scheme: dark; } }
-body { margin: 0; background: var(--bg); color: var(--fg); font-family: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif; line-height: 1.5; }
-main { max-width: 760px; margin: 0 auto; padding: 56px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)); }
-h1 { font-size: 30px; margin: 0 0 8px; letter-spacing: -.01em; }
-p.lead { color: var(--muted); margin: 0 0 32px; font-size: 17px; }
-.cards { display: grid; gap: 14px; }
-a.card { display: block; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; color: inherit; text-decoration: none; }
-a.card:hover, a.card:focus-visible { border-color: var(--accent); outline: none; }
-a.card b { display: block; font-size: 18px; color: var(--accent); margin-bottom: 4px; }
-a.card span { color: var(--muted); }
-footer { margin-top: 36px; font-size: 13px; color: var(--muted); }
+/* Circulus Look – gemeinsame Gestaltung aller Seiten (Spiel, Übersicht, Storyline, Systemkarte, Testlauf).
+   Wurzeln in der Circulus-CI (Poppins, Grün, ∞-Schlaufe), Aufbau nach modernen Tool-Seiten: dunkler Grund mit Raster,
+   Monospace-Labels, Leuchtakzent. Standard ist «Night»; html[data-theme="day"] ist die helle Variante für Beamer und Druck.
+   Die Seiten verwenden ihre eigenen Variablennamen und verweisen auf die --nx-Werte hier. */
+@import url("https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@400;500;600&family=IBM+Plex+Mono:wght@500&display=swap");
+
+:root {
+  --nx-bg: #050B16; --nx-raster: rgba(120, 160, 230, .055);
+  --nx-surface: #0A1424; --nx-raised: #0F1C31; --nx-sunken: #07101E;
+  --nx-line: rgba(140, 175, 240, .15); --nx-line-strong: rgba(140, 175, 240, .32);
+  --nx-fg: #EAF1FA; --nx-muted: #95A4BA; --nx-faint: #66768F;
+  --nx-accent: #2CE88A; --nx-accent-ink: #03170C; --nx-accent-soft: rgba(44, 232, 138, .13);
+  --nx-cyan: #3DD9F0;
+  --nx-dec: #F2C94C; --nx-dec-bg: rgba(242, 201, 76, .10); --nx-dec-edge: rgba(242, 201, 76, .55); --nx-dec-ink: #1E1A0A;
+  --nx-ev: #FF7A59; --nx-ev-bg: rgba(255, 122, 89, .13);
+  --nx-ind-edge: #7D8DA6;
+  --nx-res: #2CE88A; --nx-res-bg: rgba(44, 232, 138, .12);
+  --nx-gut: #2CE88A; --nx-gut-bg: rgba(44, 232, 138, .14);
+  --nx-schlecht: #FF7A59; --nx-schlecht-bg: rgba(255, 122, 89, .14);
+  --nx-neutral: #95A4BA; --nx-neutral-bg: rgba(149, 164, 186, .14);
+  --nx-warn: #F2C94C;
+  --nx-aha: #F07CD0; --nx-aha-bg: rgba(240, 124, 208, .10);
+  --nx-glow: 0 0 0 1px rgba(44, 232, 138, .55), 0 0 22px rgba(44, 232, 138, .22);
+  --nx-schatten: 0 24px 60px rgba(0, 0, 0, .5);
+  --nx-overlay: rgba(2, 6, 14, .72);
+  --nx-font-h: "Poppins", "IBM Plex Sans", system-ui, sans-serif;
+  --nx-font: "IBM Plex Sans", "Helvetica Neue", Arial, sans-serif;
+  --nx-mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  color-scheme: dark;
+}
+:root[data-theme="day"] {
+  --nx-bg: #F3F6FA; --nx-raster: rgba(30, 60, 120, .05);
+  --nx-surface: #FFFFFF; --nx-raised: #F6F8FC; --nx-sunken: #EDF1F7;
+  --nx-line: rgba(20, 40, 80, .13); --nx-line-strong: rgba(20, 40, 80, .28);
+  --nx-fg: #0E1A2B; --nx-muted: #52617A; --nx-faint: #8592A8;
+  --nx-accent: #0E9F5F; --nx-accent-ink: #FFFFFF; --nx-accent-soft: rgba(14, 159, 95, .10);
+  --nx-cyan: #0A87A8;
+  --nx-dec: #E8B825; --nx-dec-bg: #FEF6D6; --nx-dec-edge: #C9A227; --nx-dec-ink: #1E1A0A;
+  --nx-ev: #C9452A; --nx-ev-bg: #FBE7E0;
+  --nx-ind-edge: #8E9DA3;
+  --nx-res: #1F8A4C; --nx-res-bg: #DDF3E6;
+  --nx-gut: #1F8A4C; --nx-gut-bg: #E3F3E9;
+  --nx-schlecht: #C9452A; --nx-schlecht-bg: #FBE7E0;
+  --nx-neutral: #52617A; --nx-neutral-bg: #ECEFF4;
+  --nx-warn: #A87C00;
+  --nx-aha: #A3348A; --nx-aha-bg: #F9E7F3;
+  --nx-glow: 0 0 0 1px rgba(14, 159, 95, .55);
+  --nx-schatten: 0 14px 40px rgba(15, 30, 60, .14);
+  --nx-overlay: rgba(14, 26, 43, .45);
+  color-scheme: light;
+}
+
+/* Raster im Hintergrund (wie auf den Vorbildseiten) */
+html { min-height: 100%; background-color: var(--nx-bg); }
+body {
+  min-height: 100vh;
+  background-color: var(--nx-bg) !important;
+  background-image: linear-gradient(var(--nx-raster) 1px, transparent 1px), linear-gradient(90deg, var(--nx-raster) 1px, transparent 1px) !important;
+  background-size: 44px 44px !important;
+  background-attachment: fixed !important;
+}
+h1, h2, h3, .nx-h { font-family: var(--nx-font-h); letter-spacing: -.01em; }
+::selection { background: var(--nx-accent); color: var(--nx-accent-ink); }
+
+/* Kleines Label in Grossbuchstaben (Monospace) */
+.nx-label { font-family: var(--nx-mono); font-size: 11.5px; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--nx-accent); }
+.nx-akzent { color: var(--nx-accent); }
+
+/* Logo CIRCULU∞ */
+.nx-logo { display: inline-flex; align-items: center; gap: 1px; font-family: var(--nx-font-h); font-weight: 700; font-size: 20px; letter-spacing: .05em; color: var(--nx-fg); text-decoration: none; line-height: 1; }
+.nx-logo svg { width: 32px; height: 17px; display: block; }
+.nx-logo path { fill: none; stroke: var(--nx-accent); stroke-width: 5; stroke-linecap: round; }
+
+/* Umschalter Night / Day */
+.nx-schalter { display: inline-flex; gap: 3px; padding: 3px; background: var(--nx-raised); border: 1px solid var(--nx-line); border-radius: 999px; }
+.nx-schalter button { font: inherit; font-family: var(--nx-mono); font-size: 11px; letter-spacing: .1em; text-transform: uppercase; border: 0; background: none; color: var(--nx-muted); padding: 4px 11px; border-radius: 999px; cursor: pointer; }
+.nx-schalter button[aria-pressed="true"] { background: var(--nx-accent); color: var(--nx-accent-ink); font-weight: 600; }
+.nx-schalter button:focus-visible { outline: 2px solid var(--nx-accent); outline-offset: 2px; }
+
 </style>
+<script>
+/* Circulus Look: Darstellung Night (Standard) oder Day, gemeinsam für alle Seiten (localStorage «circulus-theme»).
+   Früh im <head> laden, damit die Seite nicht kurz hell aufblitzt. circulusSchalter(ziel) baut den Umschalter ein. */
+(function () {
+  var K = "circulus-theme", t = null;
+  try { t = localStorage.getItem(K); } catch (e) {}
+  document.documentElement.dataset.theme = t === "day" ? "day" : "night";
+  window.circulusThema = function (neu) {
+    document.documentElement.dataset.theme = neu;
+    try { localStorage.setItem(K, neu); } catch (e) {}
+    document.querySelectorAll(".nx-schalter button").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.t === neu)); });
+    document.dispatchEvent(new CustomEvent("circulus-thema", { detail: neu }));
+  };
+  window.circulusSchalter = function (ziel) {
+    var g = document.createElement("div");
+    g.className = "nx-schalter"; g.setAttribute("role", "group"); g.setAttribute("aria-label", "Darstellung");
+    [["night", "Night"], ["day", "Day"]].forEach(function (x) {
+      var b = document.createElement("button");
+      b.type = "button"; b.dataset.t = x[0]; b.textContent = x[1];
+      b.setAttribute("aria-pressed", String(document.documentElement.dataset.theme === x[0]));
+      b.onclick = function () { window.circulusThema(x[0]); };
+      g.appendChild(b);
+    });
+    if (ziel) ziel.appendChild(g);
+    return g;
+  };
+})();
+
+</script>
+<style>
+body { margin: 0; color: var(--nx-fg); font-family: var(--nx-font); line-height: 1.5; }
+main { max-width: 860px; margin: 0 auto; padding: 20px max(16px, env(safe-area-inset-right, 0px)) 56px max(16px, env(safe-area-inset-left, 0px)); }
+.oben { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 12px 16px; background: color-mix(in srgb, var(--nx-surface) 82%, transparent); border: 1px solid var(--nx-line); border-radius: 14px; }
+h1 { font-size: clamp(36px, 7vw, 58px); font-weight: 700; line-height: 1.04; margin: 10px 0 14px; }
+h1 em { font-style: normal; color: var(--nx-accent); }
+.kopf { margin: 56px 0 34px; }
+p.lead { color: var(--nx-muted); margin: 0; font-size: 18px; max-width: 60ch; }
+.karten { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 14px; }
+a.karte { display: flex; flex-direction: column; gap: 8px; background: var(--nx-surface); border: 1px solid var(--nx-line); border-radius: 18px; padding: 20px 22px; color: inherit; text-decoration: none; transition: border-color .15s, box-shadow .15s, transform .15s; }
+a.karte:hover, a.karte:focus-visible { border-color: var(--nx-accent); box-shadow: var(--nx-glow); outline: none; transform: translateY(-2px); }
+a.karte.haupt { grid-column: 1 / -1; background: linear-gradient(135deg, color-mix(in srgb, var(--nx-accent) 12%, var(--nx-surface)), var(--nx-surface) 60%); }
+.karte .zeile { display: flex; justify-content: space-between; align-items: center; }
+.karte b { font-family: var(--nx-font-h); font-size: 22px; font-weight: 600; }
+.karte.haupt b { font-size: 28px; }
+.karte .pfeil { font-size: 20px; color: var(--nx-accent); }
+.karte span.text { color: var(--nx-muted); }
+footer { margin-top: 40px; font-size: 13px; color: var(--nx-faint); }
+@media (prefers-reduced-motion: reduce) { a.karte { transition: none; } a.karte:hover { transform: none; } }
+</style>
+</head>
+<body>
 <main>
-  <h1>Circulus Serious Game</h1>
-  <p class="lead">Ein Serious Game über die Transformation eines Industrieunternehmens zur Kreislaufwirtschaft.</p>
-  <div class="cards">
-    <a class="card" href="spiel/"><b>Spiel (Prototyp)</b><span>Führe ein Unternehmen der industriellen Fertigung in 24 Runden (12 Jahre, jedes Kapitel ein Jahr) durch die Transformation zur Kreislaufwirtschaft. Finanzierung wählen, entscheiden, Ereignisse meistern, am Schluss die Bilanz gegen «Abwarten». Erster Wurf, nicht kalibriert.</span></a>
-    <a class="card" href="systemkarte.html"><b>Systemkarte</b><span>Interaktives Causal Loop Diagram des Gesamtsystems mit Kapitel-Schritten, zentralen Kreisläufen und DE/EN-Umschaltung.</span></a>
-    <a class="card" href="storyline.html"><b>Storyline</b><span>Acht Kapitel vom Pilot zur Transformation, abgestimmt auf die Spiellogik: Runden, Entscheidungen mit Optionen, CBM-Pfade A–D, Ereigniskarten und AHA-Erlebnisse mit Prüfung im Testlauf.</span></a>
-    <a class="card" href="testlauf.html"><b>Rechenkern: Testlauf</b><span>Fünf Teststrategien über 24 Runden (12 Jahre) in drei Szenarien: ruhiges Umfeld, Krisenjahre und ein Markt, der grüner wird. Verläufe von Marge, CO2 und Resilienz und automatische Prüfung der 18 AHA-Erlebnisse. Erste Annahmen, nicht kalibriert.</span></a>
+  <div class="oben"><span class="nx-logo" aria-label="Circulus">CIRCULU<svg viewBox="0 0 64 32" aria-hidden="true"><path d="M16 4a12 12 0 1 0 0 24c10 0 22-24 32-24a12 12 0 1 1 0 24C38 28 26 4 16 4z"/></svg></span><div id="thema"></div></div>
+  <header class="kopf">
+    <div class="nx-label">Serious Game · Kreislaufwirtschaft</div>
+    <h1>Vom Pilot zur <em>Transformation</em>.</h1>
+    <p class="lead">Ein Serious Game über die Transformation eines Industrieunternehmens zur Kreislaufwirtschaft: Marge, CO2 und Resilienz im Zusammenspiel von Geschäftsmodell, Produktdesign, Kunden, Supply Chain und Organisation.</p>
+  </header>
+  <div class="karten">
+    <a class="karte haupt" href="spiel/"><span class="zeile"><span class="nx-label">01 · Prototyp</span><span class="pfeil" aria-hidden="true">→</span></span><b>Spiel</b><span class="text">Führe ein Unternehmen der industriellen Fertigung in 24 Runden (12 Jahre, jedes Kapitel ein Jahr) durch die Transformation zur Kreislaufwirtschaft. Entscheiden, Ereignisse meistern, am Schluss die Bilanz gegen «Abwarten» mit deinen persönlichen AHA-Erlebnissen.</span></a>
+    <a class="karte" href="systemkarte.html"><span class="zeile"><span class="nx-label">02 · Causal Loop Diagram</span><span class="pfeil" aria-hidden="true">→</span></span><b>Systemkarte</b><span class="text">Das Gesamtsystem interaktiv: Kapitel-Schritte, zentrale Kreisläufe, Volltextsuche und DE/EN.</span></a>
+    <a class="karte" href="storyline.html"><span class="zeile"><span class="nx-label">03 · Acht Kapitel</span><span class="pfeil" aria-hidden="true">→</span></span><b>Storyline</b><span class="text">Vom Pilot zur Transformation: Entscheidungen, AHA-Erlebnisse, CLD- und CBM-Logik mit R-Strategien und Geschäftsmodell-Mustern.</span></a>
+    <a class="karte" href="testlauf.html"><span class="zeile"><span class="nx-label">04 · Rechenkern</span><span class="pfeil" aria-hidden="true">→</span></span><b>Testlauf</b><span class="text">Fünf Teststrategien über 24 Runden in drei Szenarien, mit automatischer Prüfung der AHA-Erlebnisse. Erste Annahmen, nicht kalibriert.</span></a>
   </div>
   <footer>Arbeitsstand, Entwurf.</footer>
 </main>
+<script>if (window.circulusSchalter) window.circulusSchalter(document.getElementById("thema"));</script>
+</body>
 </html>

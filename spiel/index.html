@@ -6,9 +6,11 @@
     <title>Circulus Spiel</title>
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&display=swap" />
-    <script type="module" crossorigin src="./assets/index-DGls9Gr4.js"></script>
-    <link rel="stylesheet" crossorigin href="./assets/index-BOQYuJQB.css">
+    <!-- Darstellung sofort setzen (Night ist Standard), damit nichts hell aufblitzt -->
+    <script>try { document.documentElement.dataset.theme = localStorage.getItem("circulus-theme") === "day" ? "day" : "night"; } catch (e) { document.documentElement.dataset.theme = "night"; }</script>
+    <style>html{background:#050b16}html[data-theme=day]{background:#f3f6fa}</style>
+    <script type="module" crossorigin src="./assets/index-Cg6DyMV1.js"></script>
+    <link rel="stylesheet" crossorigin href="./assets/index-DRKscAet.css">
   </head>
   <body>
     <div id="root"></div>
