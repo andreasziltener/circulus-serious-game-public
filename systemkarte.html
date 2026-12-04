@@ -848,10 +848,13 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
   // ---------- Bedienelemente ----------
   function setLang(l) {
     state.lang = l; try { localStorage.setItem("circulus-lang", l); } catch (e) {}
-    document.querySelectorAll("[data-lang]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.lang === l)));
+    // Sprache auch für die gemeinsame Sprachwahl der anderen Seiten setzen (werkzeuge/look.js)
+    document.documentElement.dataset.lang = l;
+    document.querySelectorAll("#g-lang [data-lang]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.lang === l)));
     staticTexts(); drawLabels(); renderTexts(); search();
   }
-  document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
+  // nur die beiden Knöpfe DE/EN; <html> trägt seit der gemeinsamen Sprachwahl ebenfalls data-lang
+  document.querySelectorAll("#g-lang [data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 
   fit(); setLang(state.lang); apply();
   if (window.circulusSchalter) window.circulusSchalter(document.getElementById("thema"));
