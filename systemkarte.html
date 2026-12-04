@@ -207,7 +207,7 @@ button:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); ou
 .zoom button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 16px; line-height: 1; display: grid; place-items: center; }
 .zoom button.wide { width: auto; padding: 0 10px; font-size: 12.5px; }
 /* Suche */
-.search { position: absolute; left: 10px; top: 10px; width: min(320px, calc(100% - 20px)); z-index: 2; }
+.search { position: absolute; left: 10px; top: 10px; width: min(260px, calc(100% - 20px)); z-index: 2; }
 .search input { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; color: var(--fg); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; padding: 7px 30px 7px 10px; }
 .search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
 .search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
@@ -817,7 +817,16 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
   // ---------- Zoom & Verschieben ----------
   const vb = { x: 0, y: 0, w: W, h: H };
   const setVB = () => svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
-  function fit() { vb.x = -10; vb.y = 20; vb.w = W + 20; vb.h = H - 10; setVB(); }
+  // Gesamtansicht: oben einen Streifen für das Suchfeld frei lassen, damit es die Karte nicht verdeckt
+  function fit() {
+    const r = svg.getBoundingClientRect(), oben = 50;
+    const w = W + 20, h = H - 10;
+    if (!r.width || !r.height) { vb.x = -10; vb.y = 20; vb.w = w; vb.h = h; setVB(); return; }
+    const ch = Math.max(1, r.height - oben), s = Math.min(r.width / w, ch / h);
+    vb.w = r.width / s; vb.h = r.height / s;
+    vb.x = -10 - (vb.w - w) / 2; vb.y = 20 - oben / s - (ch / s - h) / 2;
+    setVB();
+  }
   function toSvg(cx, cy) { const p = svg.createSVGPoint(); p.x = cx; p.y = cy; return p.matrixTransform(svg.getScreenCTM().inverse()); }
   function zoomAt(f, cx, cy) {
     const nw = Math.min(W * 1.6, Math.max(W / 10, vb.w * f)); f = nw / vb.w;
