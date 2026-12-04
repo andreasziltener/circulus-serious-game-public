@@ -82,6 +82,27 @@ button:focus-visible, .chip:focus-visible { outline: 2px solid var(--accent); ou
 .zoom { position: absolute; left: 10px; bottom: 10px; display: flex; gap: 4px; }
 .zoom button { width: 34px; height: 34px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface); cursor: pointer; font-size: 16px; line-height: 1; display: grid; place-items: center; }
 .zoom button.wide { width: auto; padding: 0 10px; font-size: 12.5px; }
+/* Suche */
+.search { position: absolute; left: 10px; top: 10px; width: min(320px, calc(100% - 20px)); z-index: 2; }
+.search input { width: 100%; box-sizing: border-box; font: inherit; font-size: 13px; color: var(--fg); background: var(--surface); border: 1px solid var(--line-strong); border-radius: 8px; padding: 7px 30px 7px 10px; }
+.search input::-webkit-search-cancel-button { -webkit-appearance: none; appearance: none; }
+.search input:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+.search .clear { position: absolute; right: 4px; top: 4px; width: 26px; height: 26px; border: 0; background: none; color: var(--muted); cursor: pointer; font-size: 16px; line-height: 1; border-radius: 6px; }
+.search .clear:hover { background: var(--bg); }
+.results { list-style: none; margin: 4px 0 0; padding: 4px; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; max-height: min(50vh, 380px); overflow-y: auto; box-shadow: 0 6px 20px rgba(0,0,0,.12); }
+.results:empty { display: none; }
+.results li { display: grid; grid-template-columns: 12px 1fr auto; gap: 8px; align-items: center; padding: 6px 8px; border-radius: 6px; cursor: pointer; }
+.results li[aria-selected="true"], .results li:hover { background: var(--accent-soft); }
+.results .dot { width: 12px; height: 12px; border-radius: 3px; box-sizing: border-box; }
+.results .dot.c-dec { background: var(--lever); border: 1.4px solid var(--lever-edge); }
+.results .dot.c-event { background: var(--event-bg); border: 1.5px solid var(--minus); }
+.results .dot.c-ind { background: var(--surface); border: 1.2px solid var(--line-strong); }
+.results .dot.c-res { background: var(--result-bg); border: 2px solid var(--result-edge); }
+.results .nm { font-size: 13px; font-weight: 500; }
+.results .sub { display: block; font-size: 11.5px; color: var(--muted); font-weight: 400; }
+.results .kap { font-family: var(--font-mono); font-size: 11px; color: var(--muted); }
+.results li.none { cursor: default; color: var(--muted); font-size: 12.5px; grid-template-columns: 1fr; }
+.results li.none:hover { background: none; }
 .hint { position: absolute; right: 12px; bottom: 12px; font-size: 11.5px; color: var(--muted); background: var(--surface); padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); }
 
 .side { min-width: 0; min-height: 0; overflow-y: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
@@ -200,6 +221,11 @@ svg.loopmode .edge.hot.p, svg.loopmode .edge.hot.m { stroke-width: 3; }
   <div class="main">
     <div class="stage" id="stage">
       <svg id="svg" role="img"></svg>
+      <div class="search" role="search">
+        <input id="q" type="search" autocomplete="off" spellcheck="false" role="combobox" aria-expanded="false" aria-controls="results" aria-autocomplete="list">
+        <button class="clear" id="q-clear" hidden>×</button>
+        <ul class="results" id="results" role="listbox"></ul>
+      </div>
       <div class="zoom">
         <button id="z-in">+</button>
         <button id="z-out">−</button>
@@ -252,6 +278,8 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
       evidence: "Belege aus Interviews",
       loopsThrough: "Kreisläufe durch diese Variable", shortest: "Gezeigt werden die 12 kürzesten.", noLoop: "Diese Variable liegt in keinem Kreislauf.",
       R: "Verstärkend", B: "Ausgleichend", nVars: n => `${n} Variablen`, strength: "Stärke", delay: "Verzögerung",
+      search: "Suchen: Indikator, Entscheidung, Ereignis …", clear: "Suche löschen", noHit: "Keine Treffer", inText: "Treffer in der Beschreibung",
+      hits: n => `${n} Treffer`,
       enums: {}
     },
     en: {
@@ -273,6 +301,8 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
       evidence: "Interview evidence",
       loopsThrough: "Loops through this variable", shortest: "Showing the 12 shortest.", noLoop: "This variable is not part of any loop.",
       R: "Reinforcing", B: "Balancing", nVars: n => `${n} variables`, strength: "Strength", delay: "Delay",
+      search: "Search: indicator, decision, event …", clear: "Clear search", noHit: "No matches", inText: "Match in the description",
+      hits: n => `${n} matches`,
       enums: {
         "Wirtschaft": "Economy", "Sozial": "Social", "Ökologie": "Ecology", "Organisation": "Organisation",
         "Hebel": "Lever", "Zustand": "Stock", "Indikator": "Indicator", "Ereignis": "Event", "Extern": "External",
@@ -408,7 +438,8 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
     document.getElementById("chapters").setAttribute("aria-label", t("chapters"));
     document.getElementById("g-view").setAttribute("aria-label", t("view"));
     document.getElementById("g-lang").setAttribute("aria-label", t("lang"));
-    [["z-in", "zin"], ["z-out", "zout"], ["z-fit", "fitT"], ["z-full", "full"]].forEach(([id, k]) => { const b = document.getElementById(id); b.title = t(k); b.setAttribute("aria-label", t(k)); });
+    [["z-in", "zin"], ["z-out", "zout"], ["z-fit", "fitT"], ["z-full", "full"], ["q-clear", "clear"]].forEach(([id, k]) => { const b = document.getElementById(id); b.title = t(k); b.setAttribute("aria-label", t(k)); });
+    const q = document.getElementById("q"); q.placeholder = t("search"); q.setAttribute("aria-label", t("search")); q.title = t("search") + " ( / )";
   }
 
   // ---------- Zustand anwenden ----------
@@ -446,7 +477,7 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
   }
 
   // ---------- Hervorheben ----------
-  let hovered = null;
+  let hovered = null, hits = [], active = -1;
   function hover(id) { hovered = id; highlight(); }
   function highlight() {
     const hotN = new Set(), hotE = new Set();
@@ -457,6 +488,8 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
     } else if (focusId) {
       hotN.add(focusId);
       visEdges.forEach(e => { if (e.src === focusId || e.dst === focusId) { hotE.add(e); hotN.add(e.src); hotN.add(e.dst); } });
+    } else if (hits.length) {
+      hits.forEach(h => hotN.add(h.n.id));
     }
     svg.classList.toggle("focus", hotN.size > 0);
     nodeEls.forEach(({ n, g }) => { g.classList.toggle("hot", hotN.has(n.id)); g.classList.toggle("sel", state.sel === n.id); });
@@ -588,6 +621,75 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
     highlight(); renderSide(); side.scrollTop = 0;
   }
 
+  // ---------- Suche ----------
+  const qEl = document.getElementById("q"), resEl = document.getElementById("results"), qClear = document.getElementById("q-clear");
+  const norm = s => String(s ?? "").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/ß/g, "ss");
+  const KAT_ALL = n => [T.de.kat[kategorie(n)], T.en.kat[kategorie(n)]].join(" ");
+  function search() {
+    const q = norm(qEl.value.trim());
+    qClear.hidden = !qEl.value;
+    hits = [];
+    if (q) {
+      const words = q.split(/\s+/);
+      DATA.nodes.forEach(n => {
+        if (state.view === "orig" && isNew(n.status)) return;
+        if (state.view === "draft" && n.status === "Entfernen") return;
+        const name = norm(n.de + " " + n.en);
+        const rest = norm([n.comment, n.comment_en, n.area, en(n.area), KAT_ALL(n), n.type].join(" "));
+        if (!words.every(w => name.includes(w) || rest.includes(w))) return;
+        const own = norm(label(n));
+        const score = own.startsWith(q) ? 0 : own.includes(q) ? 1 : words.every(w => name.includes(w)) ? 2 : 3;
+        hits.push({ n, score });
+      });
+      hits.sort((a, b) => a.score - b.score || label(a.n).localeCompare(label(b.n), state.lang));
+    }
+    active = hits.length ? 0 : -1;
+    renderResults(); highlight();
+  }
+  function renderResults() {
+    const open = !!qEl.value.trim() && document.activeElement === qEl;
+    qEl.setAttribute("aria-expanded", String(open));
+    if (!open) { resEl.innerHTML = ""; return; }
+    if (!hits.length) { resEl.innerHTML = `<li class="none">${t("noHit")}</li>`; return; }
+    resEl.innerHTML = hits.map((h, i) => {
+      const n = h.n, other = state.lang === "de" ? n.en : n.de;
+      const sub = h.score === 3 ? t("inText") : `${t("kat")[kategorie(n)]} · ${other}`;
+      return `<li role="option" id="r-${i}" data-i="${i}" aria-selected="${i === active}"><span class="dot c-${kategorie(n)}"></span><span class="nm">${esc(label(n))}<span class="sub">${esc(sub)}</span></span><span class="kap">${t("chap").slice(0, 3)}. ${n.chapter}</span></li>`;
+    }).join("");
+    qEl.setAttribute("aria-activedescendant", active >= 0 ? "r-" + active : "");
+    resEl.querySelectorAll("li[data-i]").forEach(li => {
+      li.onmousedown = ev => ev.preventDefault();
+      li.onclick = () => pick(+li.dataset.i);
+      li.onmouseenter = () => hover(hits[+li.dataset.i].n.id);
+      li.onmouseleave = () => hover(null);
+    });
+    resEl.querySelector('[aria-selected="true"]')?.scrollIntoView({ block: "nearest" });
+  }
+  function pick(i) {
+    const h = hits[i]; if (!h) return;
+    if (!nodeOn(h.n)) { state.chapter = 0; apply(); }
+    hovered = null; select(h.n.id); centerOn(h.n);
+    qEl.blur(); renderResults();
+  }
+  function centerOn(n) {
+    const w = Math.min(vb.w, W / 3), h = w * (vb.h / vb.w);
+    vb.x = n.x - w / 2; vb.y = n.y - h / 2; vb.w = w; vb.h = h; setVB();
+  }
+  qEl.addEventListener("input", search);
+  qEl.addEventListener("focus", renderResults);
+  qEl.addEventListener("blur", () => setTimeout(renderResults, 0));
+  qEl.addEventListener("keydown", ev => {
+    if (ev.key === "ArrowDown" || ev.key === "ArrowUp") {
+      if (!hits.length) return; ev.preventDefault();
+      active = (active + (ev.key === "ArrowDown" ? 1 : -1) + hits.length) % hits.length; renderResults();
+    } else if (ev.key === "Enter") { ev.preventDefault(); if (active >= 0) pick(active); }
+    else if (ev.key === "Escape") { ev.stopPropagation(); if (qEl.value) { qEl.value = ""; search(); } else qEl.blur(); }
+  });
+  qClear.onclick = () => { qEl.value = ""; search(); qEl.focus(); };
+  document.addEventListener("keydown", ev => {
+    if (ev.key === "/" && document.activeElement !== qEl && !/INPUT|TEXTAREA/.test(document.activeElement?.tagName)) { ev.preventDefault(); qEl.focus(); qEl.select(); }
+  });
+
   // ---------- Zoom & Verschieben ----------
   const vb = { x: 0, y: 0, w: W, h: H };
   const setVB = () => svg.setAttribute("viewBox", `${vb.x} ${vb.y} ${vb.w} ${vb.h}`);
@@ -622,12 +724,12 @@ const DATA = {"generated":"2026-12-04","width":2000,"height":1566,"bands":[{"lab
   // ---------- Bedienelemente ----------
   document.querySelectorAll("[data-view]").forEach(b => b.onclick = () => {
     state.view = b.dataset.view; state.loop = null;
-    document.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); apply();
+    document.querySelectorAll("[data-view]").forEach(x => x.setAttribute("aria-pressed", String(x === b))); apply(); search();
   });
   function setLang(l) {
     state.lang = l; try { localStorage.setItem("circulus-lang", l); } catch (e) {}
     document.querySelectorAll("[data-lang]").forEach(x => x.setAttribute("aria-pressed", String(x.dataset.lang === l)));
-    staticTexts(); drawLabels(); renderTexts();
+    staticTexts(); drawLabels(); renderTexts(); search();
   }
   document.querySelectorAll("[data-lang]").forEach(b => b.onclick = () => setLang(b.dataset.lang));
 
